@@ -1,0 +1,76 @@
+import type { Issue, IgnoreRule, ParsedDocument } from '../types';
+
+const TIMEOUT_MS = 5000;
+const LOGIN_WALL_DOMAINS = ['linkedin.com', 'github.com'];
+
+interface CheckResult {
+  status: number;
+  finalUrl: string;
+  isLoginWall: boolean;
+}
+
+async function fetchUrl(url: string): Promise<CheckResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
+    clearTimeout(timer);
+    return {
+      status: res.status,
+      finalUrl: res.url,
+      isLoginWall: LOGIN_WALL_DOMAINS.some(d => res.url.includes(d)),
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Promise<Issue[]> {
+  const issues: Issue[] = [];
+  if (ignoreRules.some(r => r.issueType === 'link')) return issues;
+
+  const urls = [...new Set(doc.paragraphs.flatMap(p => p.hyperlinks))];
+  if (urls.length === 0) return issues;
+
+  const results = await Promise.allSettled(urls.map(fetchUrl));
+
+  for (let i = 0; i < results.length; i++) {
+    const url = urls[i];
+    const result = results[i];
+
+    if (result.status === 'rejected') {
+      issues.push({
+        id: crypto.randomUUID(),
+        type: 'link',
+        severity: 'error',
+        title: 'Broken link',
+        description: `Could not reach ${url}: ${String(result.reason)}`,
+        location: url,
+      });
+    } else {
+      const { status, finalUrl, isLoginWall } = result.value;
+      if (isLoginWall) {
+        issues.push({
+          id: crypto.randomUUID(),
+          type: 'link',
+          severity: 'info',
+          title: 'Login-required link',
+          description: `${url} may require login to verify.`,
+          location: url,
+        });
+      } else if (status >= 400) {
+        issues.push({
+          id: crypto.randomUUID(),
+          type: 'link',
+          severity: 'error',
+          title: `Link returned HTTP ${status}`,
+          description: finalUrl !== url ? `Redirected to: ${finalUrl}` : '',
+          location: url,
+        });
+      }
+    }
+  }
+
+  return issues;
+}
