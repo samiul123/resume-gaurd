@@ -160,6 +160,7 @@
   { "name": "Testing Library",         "properNoun": true  },
   { "name": "Storybook",               "properNoun": true  },
   { "name": "JUnit",                   "properNoun": true  },
+  { "name": "Jasmine",                 "properNoun": true  },
   { "name": "Mockito",                 "properNoun": true  },
   { "name": "TestNG",                  "properNoun": true  },
   { "name": "NUnit",                   "properNoun": true  },
@@ -267,5 +268,6 @@
   { "name": "Ethers.js",               "properNoun": true  },
   { "name": "IPFS",                    "properNoun": true  },
   { "name": "Hardhat",                 "properNoun": true  },
-  { "name": "Truffle",                 "properNoun": true  }
+  { "name": "Truffle",                 "properNoun": true  },
+  { "name": "Jest",                    "properNoun": true  }
 ]

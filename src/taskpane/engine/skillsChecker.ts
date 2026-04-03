@@ -103,6 +103,7 @@ export function checkSkills(
     const effectiveForms = isProper ? forms : new Set([...forms].map(lc1));
 
     if (effectiveForms.size > 1) {
+      const [firstForm] = forms;
       issues.push({
         id: crypto.randomUUID(),
         type: 'skill',
@@ -110,6 +111,8 @@ export function checkSkills(
         title: 'Inconsistent skill spelling',
         description: `Used interchangeably: ${[...forms].map(f => `"${f}"`).join(', ')}. Canonical: "${canonical}"`,
         location: 'Document',
+        searchText: firstForm,
+        replacement: canonical,
       });
       continue; // don't also emit non-canonical for the same skill
     }
@@ -127,22 +130,28 @@ export function checkSkills(
         title: `Non-canonical spelling: "${form}"`,
         description: `Standard spelling is "${canonical}"`,
         location: 'Document',
+        searchText: form,
+        replacement: canonical,
       });
     }
   }
 
   // --- Misspelling check ---
-  // Greedy longest-match scan across ALL paragraphs. Only nouns/proper nouns
-  // (per compromise POS tags) are checked — verbs, conjunctions, prepositions etc.
-  // are skipped to avoid false positives in prose bullets.
+  // Skills section + pipe-separated lines: check all tokens.
+  // Prose bullets: only check capitalized tokens — skill names in resumes are always
+  // capitalized, so "test", "code", "data" (lowercase prose) are safely excluded.
   const seenMisspelling = new Set<string>();
   for (const para of doc.paragraphs) {
-    // Build a set of noun word texts for this paragraph
-    const nounWords = new Set<string>(
-      (nlp(para.text).json()[0]?.terms ?? [])
-        .filter((t: { text: string; tags: string[] }) =>
-          t.tags.includes('Noun') || t.tags.includes('ProperNoun'))
-        .map((t: { text: string; tags: string[] }) => t.text)
+    const terms: { text: string; tags: string[] }[] = nlp(para.text).json()[0]?.terms ?? [];
+    const isPipeLine = para.text.includes('|');
+    const inSkillsSection = doc.sections.some(
+      s => s.type === 'skills' && s.paragraphs.some(p => p.index === para.index)
+    );
+    // Function words that should never appear inside a skill n-gram.
+    const functionWords = new Set<string>(
+      terms
+        .filter(t => t.tags.includes('Conjunction') || t.tags.includes('Determiner') || t.tags.includes('Preposition'))
+        .map(t => t.text)
     );
 
     const chunks = para.text.split(/[,;|•()\[\]{}/]+/).map(c => c.trim()).filter(Boolean);
@@ -150,13 +159,15 @@ export function checkSkills(
       const words = chunk.split(/\s+/).map(w => w.replace(/[.!?]+$/, '')).filter(w => w.length > 1);
       let i = 0;
       while (i < words.length) {
-        // Skip non-nouns entirely
-        if (!nounWords.has(words[i])) { i++; continue; }
+        // In prose bullets, skip lowercase-starting words — only capitalized tokens are checked
+        const isCapitalized = words[i].length > 0 && words[i][0] !== words[i][0].toLowerCase();
+        if (!isPipeLine && !inSkillsSection && !isCapitalized) { i++; continue; }
         let advanced = false;
         for (let n = Math.min(MAX_NGRAM, words.length - i); n >= 1; n--) {
           const slice = words.slice(i, i + n);
-          // All words in the n-gram must be nouns — prevents "microservices and" style matches
-          if (!slice.every(w => nounWords.has(w))) continue;
+          // Skip n-grams containing conjunctions, determiners, or prepositions —
+          // prevents "microservices and" matches while allowing broken fragments like "React ative".
+          if (slice.some(w => functionWords.has(w))) continue;
           const token = slice.join(' ');
           const norm = normalise(token);
           if (norm.length < 3) continue;
@@ -170,6 +181,10 @@ export function checkSkills(
           let bestSim = 0;
           let bestCanonical = '';
           for (const [cNorm, cCanonical] of dict) {
+            // Skip if lengths are too different — avoids prefix false positives
+            // e.g. "Cloud" vs "Cloudflare", "data" vs "Datadog"
+            const lenRatio = Math.min(norm.length, cNorm.length) / Math.max(norm.length, cNorm.length);
+            if (lenRatio < 0.65) continue;
             const sim = similarity(norm, cNorm);
             if (sim > bestSim) { bestSim = sim; bestCanonical = cCanonical; }
           }
@@ -183,6 +198,8 @@ export function checkSkills(
               title: `Possible misspelling: "${token}"`,
               description: `Did you mean "${bestCanonical}"?`,
               location: 'Document',
+              searchText: token,
+              replacement: bestCanonical,
             });
             i += n;
             advanced = true;
