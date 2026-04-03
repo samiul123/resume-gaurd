@@ -5,6 +5,7 @@ export interface Issue {
   title: string;
   description: string;
   location: string;
+  locations?: string[];
   searchText?: string;
   replacement?: string;
   fix?: () => Promise<void>;

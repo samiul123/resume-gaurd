@@ -43,11 +43,14 @@ export async function scrollToOccurrence(searchText: string, index: number): Pro
 }
 
 /** Replaces a single occurrence at the given index with replacement text and
- *  clears its highlight. Each call is a discrete undo entry. */
+ *  clears its highlight. Each call is a discrete undo entry.
+ *  If scrollToIndex is provided, scrolls to that remaining occurrence in the
+ *  same Word.run() to avoid a second round-trip. */
 export async function fixOccurrence(
   searchText: string,
   replacement: string,
-  index: number
+  index: number,
+  scrollToIndex?: number
 ): Promise<void> {
   await Word.run(async context => {
     const results = context.document.body.search(searchText, { matchCase: true, matchWholeWord: true });
@@ -58,6 +61,17 @@ export async function fixOccurrence(
     const replaced = target.insertText(replacement, Word.InsertLocation.replace);
     replaced.removeHighlight();
     await context.sync();
+
+    if (scrollToIndex !== undefined) {
+      const remaining = context.document.body.search(searchText, { matchCase: true, matchWholeWord: true });
+      remaining.load('items');
+      await context.sync();
+      const next = remaining.items[scrollToIndex];
+      if (next) {
+        next.select();
+        await context.sync();
+      }
+    }
   });
 }
 

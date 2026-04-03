@@ -1,4 +1,5 @@
 import type { Issue, IgnoreRule, ParsedDocument, ParsedParagraph } from '../types';
+import { issueId } from '../utils';
 
 interface FontSignature {
   isBold: boolean;
@@ -51,7 +52,7 @@ export function checkFormat(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Iss
     for (const p of titleParas) {
       if (!sigsEqual(sig(p), titleModal)) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('format', 'warning', 'title-style', p.text),
           type: 'format',
           severity: 'warning',
           title: 'Section title formatting inconsistency',

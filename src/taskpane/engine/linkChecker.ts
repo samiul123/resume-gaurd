@@ -1,4 +1,5 @@
 import type { Issue, IgnoreRule, ParsedDocument } from '../types';
+import { issueId } from '../utils';
 
 const TIMEOUT_MS = 5000;
 const LOGIN_WALL_DOMAINS = ['linkedin.com', 'github.com'];
@@ -41,7 +42,7 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
 
     if (result.status === 'rejected') {
       issues.push({
-        id: crypto.randomUUID(),
+        id: issueId('link', 'error', 'broken', url),
         type: 'link',
         severity: 'error',
         title: 'Broken link',
@@ -52,7 +53,7 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
       const { status, finalUrl, isLoginWall } = result.value;
       if (isLoginWall) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('link', 'info', 'login-wall', url),
           type: 'link',
           severity: 'info',
           title: 'Login-required link',
@@ -61,7 +62,7 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
         });
       } else if (status >= 400) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('link', 'error', `http-${status}`, url),
           type: 'link',
           severity: 'error',
           title: `Link returned HTTP ${status}`,

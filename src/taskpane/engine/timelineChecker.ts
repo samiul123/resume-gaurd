@@ -1,5 +1,6 @@
 import { parseDate } from 'chrono-node';
 import type { Issue, IgnoreRule, ParsedDocument, ParsedSection } from '../types';
+import { issueId } from '../utils';
 
 interface DateRange {
   start: Date;
@@ -43,7 +44,7 @@ export function checkTimeline(doc: ParsedDocument, ignoreRules: IgnoreRule[]): I
     for (let i = 1; i < ranges.length; i++) {
       if (!ignored && ranges[i].start > ranges[i - 1].start) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('timeline', 'error', 'order', section.title, ranges[i].rawText),
           type: 'timeline',
           severity: 'error',
           title: 'Timeline not in reverse-chronological order',
@@ -62,7 +63,7 @@ export function checkTimeline(doc: ParsedDocument, ignoreRules: IgnoreRule[]): I
         const bEnd = b.end ?? new Date();
         if (!ignored && a.start < bEnd && b.start < aEnd) {
           issues.push({
-            id: crypto.randomUUID(),
+            id: issueId('timeline', 'warning', 'overlap', section.title, a.rawText, b.rawText),
             type: 'timeline',
             severity: 'warning',
             title: 'Overlapping date ranges',

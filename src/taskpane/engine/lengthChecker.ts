@@ -1,4 +1,5 @@
 import type { Issue, IgnoreRule, ParsedDocument } from '../types';
+import { issueId } from '../utils';
 
 const HARD_CAP = 30;
 const MODAL_CUTOFF = 20;
@@ -29,7 +30,7 @@ export function checkLength(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Iss
 
       if (wc > HARD_CAP) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('length', 'warning', 'too-long', section.title, bullets[i].text),
           type: 'length',
           severity: 'warning',
           title: 'Bullet too long',
@@ -38,7 +39,7 @@ export function checkLength(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Iss
         });
       } else if (shortRatio >= CONSISTENCY_RATIO && wc > CONSISTENCY_WARN) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('length', 'warning', 'inconsistency', section.title, bullets[i].text),
           type: 'length',
           severity: 'warning',
           title: 'Bullet length inconsistency',

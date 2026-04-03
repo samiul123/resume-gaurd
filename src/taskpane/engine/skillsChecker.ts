@@ -1,5 +1,5 @@
 import type { Issue, DictEntry, IgnoreRule, ParsedDocument } from '../types';
-import { normalise, similarity } from '../utils';
+import { normalise, similarity, issueId } from '../utils';
 import nlp from 'compromise';
 import canonicalSkillsData from '../data/canonical-skills.json';
 
@@ -59,6 +59,12 @@ function sectionForPara(doc: ParsedDocument, paraIndex: number): string {
   return section ? section.title : 'Document';
 }
 
+function locationsForText(doc: ParsedDocument, searchText: string): string[] {
+  return doc.paragraphs
+    .filter(p => p.text.includes(searchText))
+    .map(p => sectionForPara(doc, p.index));
+}
+
 export function checkSkills(
   doc: ParsedDocument,
   userDict: DictEntry[],
@@ -110,12 +116,13 @@ export function checkSkills(
     if (effectiveForms.size > 1) {
       const [firstForm] = forms;
       issues.push({
-        id: crypto.randomUUID(),
+        id: issueId('skill', 'error', 'inconsistent', firstForm),
         type: 'skill',
         severity: 'error',
         title: 'Inconsistent skill spelling',
         description: `Used interchangeably: ${[...forms].map(f => `"${f}"`).join(', ')}. Canonical: "${canonical}"`,
         location: sectionForPara(doc, firstParaIndex),
+        locations: locationsForText(doc, firstForm),
         searchText: firstForm,
         replacement: canonical,
       });
@@ -129,12 +136,13 @@ export function checkSkills(
     if (formsToCheck.size > 0 && !formsToCheck.has(canonical)) {
       const [form] = formsToCheck;
       issues.push({
-        id: crypto.randomUUID(),
+        id: issueId('skill', 'warning', 'noncanonical', form),
         type: 'skill',
         severity: 'warning',
         title: `Non-canonical spelling: "${form}"`,
         description: `Standard spelling is "${canonical}"`,
         location: sectionForPara(doc, firstParaIndex),
+        locations: locationsForText(doc, form),
         searchText: form,
         replacement: canonical,
       });
@@ -197,12 +205,13 @@ export function checkSkills(
           if (bestSim > 0.8) {
             seenMisspelling.add(norm);
             issues.push({
-              id: crypto.randomUUID(),
+              id: issueId('skill', 'warning', 'misspelling', token),
               type: 'skill',
               severity: 'warning',
               title: `Possible misspelling: "${token}"`,
               description: `Did you mean "${bestCanonical}"?`,
               location: sectionForPara(doc, para.index),
+              locations: locationsForText(doc, token),
               searchText: token,
               replacement: bestCanonical,
             });

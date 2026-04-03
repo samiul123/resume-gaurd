@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight, X, MoreHorizontal } from 'lucide-react';
 import { useIssueStore } from '../store/useIssueStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import {
@@ -10,10 +11,16 @@ import {
 } from '../office/writer';
 import type { Issue } from '../types';
 
-const SEVERITY_STYLES: Record<Issue['severity'], string> = {
-  error: 'border-l-red-500 bg-red-50',
-  warning: 'border-l-yellow-500 bg-yellow-50',
-  info: 'border-l-blue-500 bg-blue-50',
+const SEVERITY_DOT: Record<Issue['severity'], string> = {
+  error: 'bg-red-500 dark:bg-[#ff453a]',
+  warning: 'bg-amber-400 dark:bg-[#ffd60a]',
+  info: 'bg-blue-500 dark:bg-[#0a84ff]',
+};
+
+const SEVERITY_BORDER: Record<Issue['severity'], string> = {
+  error: 'border-l-red-500 dark:border-l-[#ff453a]',
+  warning: 'border-l-amber-400 dark:border-l-[#ffd60a]',
+  info: 'border-l-blue-500 dark:border-l-[#0a84ff]',
 };
 
 interface IssueCardProps {
@@ -28,6 +35,7 @@ export default function IssueCard({ issue }: IssueCardProps) {
   const [highlighted, setHighlighted] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [total, setTotal] = useState(0);
+  const [locationQueue, setLocationQueue] = useState<string[]>(issue.locations ?? []);
 
   const canNavigate = !!issue.searchText;
   const canFix = !!(issue.searchText && issue.replacement);
@@ -65,16 +73,17 @@ export default function IssueCard({ issue }: IssueCardProps) {
     if (!issue.searchText || !issue.replacement) return;
     setFixing(true);
     try {
-      await fixOccurrence(issue.searchText, issue.replacement, currentIndex);
       const newTotal = total - 1;
       if (newTotal === 0) {
+        await fixOccurrence(issue.searchText, issue.replacement, currentIndex);
         setHighlighted(false);
         dismiss(issue.id);
       } else {
         const nextIndex = Math.min(currentIndex, newTotal - 1);
         setTotal(newTotal);
         setCurrentIndex(nextIndex);
-        await scrollToOccurrence(issue.searchText, nextIndex);
+        setLocationQueue(q => q.filter((_, i) => i !== currentIndex));
+        await fixOccurrence(issue.searchText, issue.replacement, currentIndex, nextIndex);
       }
     } finally {
       setFixing(false);
@@ -116,67 +125,73 @@ export default function IssueCard({ issue }: IssueCardProps) {
   }
 
   return (
-    <div className={`border-l-4 p-3 mb-2 relative rounded-sm ${SEVERITY_STYLES[issue.severity]}`}>
+    <div className={`border-l-[3px] rounded-r-lg p-3 mb-2 relative bg-white dark:bg-[#2c2c2e] shadow-sm ${SEVERITY_BORDER[issue.severity]}`}>
       <div className="flex justify-between items-start gap-2">
         <div
-          className={`flex-1 min-w-0 ${issue.searchText ? 'cursor-pointer' : ''}`}
+          className={`flex items-start gap-2 flex-1 min-w-0 ${issue.searchText ? 'cursor-pointer' : ''}`}
           onClick={handleCardClick}
         >
-          <div className="font-medium text-gray-900 text-xs leading-snug">{issue.title}</div>
-          {issue.description && (
-            <div className="text-gray-600 text-xs mt-0.5 leading-snug">{issue.description}</div>
-          )}
-          <div className="text-gray-400 text-xs mt-0.5 truncate">{issue.location}</div>
+          <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${SEVERITY_DOT[issue.severity]}`} />
+          <div className="min-w-0">
+            <div className="font-semibold text-gray-800 dark:text-white text-xs leading-snug">{issue.title}</div>
+            {issue.description && (
+              <div className="text-gray-500 dark:text-[#98989d] text-xs mt-0.5 leading-snug">{issue.description}</div>
+            )}
+            <div className="text-gray-400 dark:text-[#636366] text-[10px] mt-1 italic">
+              {locationQueue[currentIndex] ?? issue.location}
+            </div>
+          </div>
         </div>
-        <div className="flex gap-1 items-center shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             onClick={handleDismiss}
-            className="text-gray-400 hover:text-gray-600 text-sm leading-none px-0.5"
+            className="p-1 rounded-md text-gray-300 dark:text-[#636366] hover:text-gray-500 dark:hover:text-[#98989d] hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
             aria-label="Dismiss"
           >
-            ×
+            <X size={12} />
           </button>
           <button
             onClick={() => setMenuOpen(o => !o)}
-            className="text-gray-400 hover:text-gray-600 text-xs px-0.5"
+            className="p-1 rounded-md text-gray-300 dark:text-[#636366] hover:text-gray-500 dark:hover:text-[#98989d] hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
             aria-label="More options"
           >
-            ⋯
+            <MoreHorizontal size={12} />
           </button>
         </div>
       </div>
 
-      {/* Navigation + fix controls — shown after card is clicked */}
       {highlighted && canNavigate && total > 0 && (
-        <div className="flex items-center gap-1 mt-2 pt-2 border-t border-gray-200">
-          <button
-            onClick={handlePrev}
-            className="text-gray-500 hover:text-gray-800 text-xs px-1"
-            aria-label="Previous"
-          >
-            ‹
-          </button>
-          <span className="text-xs text-gray-500">{currentIndex + 1}/{total}</span>
-          <button
-            onClick={handleNext}
-            className="text-gray-500 hover:text-gray-800 text-xs px-1"
-            aria-label="Next"
-          >
-            ›
-          </button>
+        <div className="flex items-center gap-1 mt-2 pt-2 border-t border-gray-100 dark:border-[#3a3a3c]">
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={handlePrev}
+              className="p-0.5 rounded text-gray-400 dark:text-[#98989d] hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+              aria-label="Previous"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="text-xs text-gray-400 dark:text-[#98989d] font-medium tabular-nums">{currentIndex + 1}/{total}</span>
+            <button
+              onClick={handleNext}
+              className="p-0.5 rounded text-gray-400 dark:text-[#98989d] hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+              aria-label="Next"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
           {canFix && (
             <div className="flex gap-1 ml-auto">
               <button
                 onClick={handleFixOne}
                 disabled={fixing}
-                className="text-xs bg-blue-600 text-white px-1.5 py-0.5 rounded hover:bg-blue-700 disabled:opacity-50"
+                className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium"
               >
-                Fix this
+                Fix
               </button>
               <button
                 onClick={handleFixAll}
                 disabled={fixing}
-                className="text-xs bg-blue-800 text-white px-1.5 py-0.5 rounded hover:bg-blue-900 disabled:opacity-50"
+                className="text-xs bg-gray-700 dark:bg-[#3a3a3c] text-white px-2 py-0.5 rounded-md hover:bg-gray-800 dark:hover:bg-[#48484a] disabled:opacity-50 transition-colors font-medium"
               >
                 Fix all
               </button>
@@ -186,10 +201,10 @@ export default function IssueCard({ issue }: IssueCardProps) {
       )}
 
       {menuOpen && (
-        <div className="absolute right-2 top-8 bg-white border border-gray-200 rounded shadow-lg z-10 py-1 min-w-max">
+        <div className="absolute right-2 top-8 bg-white dark:bg-[#3a3a3c] border border-gray-100 dark:border-[#48484a] rounded-lg shadow-lg z-10 py-1 min-w-max">
           <button
             onClick={handleAlwaysIgnore}
-            className="block w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100"
+            className="block w-full text-left px-3 py-1.5 text-xs text-gray-600 dark:text-[#98989d] hover:bg-gray-50 dark:hover:bg-[#48484a] transition-colors"
           >
             Always ignore this
           </button>

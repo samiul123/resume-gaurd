@@ -1,5 +1,5 @@
 import type { Issue, IgnoreRule, ParsedDocument } from '../types';
-import { similarity } from '../utils';
+import { similarity, issueId } from '../utils';
 
 const EXACT_THRESHOLD = 1.0;
 const NEAR_THRESHOLD = 0.85;
@@ -24,7 +24,7 @@ export function checkDuplicates(doc: ParsedDocument, ignoreRules: IgnoreRule[]):
 
       if (sim >= EXACT_THRESHOLD) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('duplicate', 'error', bullets[i].text, bullets[j].text),
           type: 'duplicate',
           severity: 'error',
           title: 'Exact duplicate bullet',
@@ -33,7 +33,7 @@ export function checkDuplicates(doc: ParsedDocument, ignoreRules: IgnoreRule[]):
         });
       } else if (sim >= NEAR_THRESHOLD) {
         issues.push({
-          id: crypto.randomUUID(),
+          id: issueId('duplicate', 'warning', bullets[i].text, bullets[j].text),
           type: 'duplicate',
           severity: 'warning',
           title: 'Near-duplicate bullet',

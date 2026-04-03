@@ -1,3 +1,8 @@
+/** Deterministic issue ID — stable across re-scans so React reuses component instances. */
+export function issueId(...parts: string[]): string {
+  return parts.filter(Boolean).join('\x00');
+}
+
 // "Node.js" → "nodejs", "ReactJS" → "reactjs", "Postgres" → "postgres"
 export function normalise(skill: string): string {
   return skill.toLowerCase().replace(/[\s.\-_]/g, '');
