@@ -7,9 +7,9 @@ export type ActiveTab = 'all' | Issue['type'];
 const TABS: { id: ActiveTab; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'skill', label: 'Skills' },
-  { id: 'timeline', label: 'Timeline' },
   { id: 'format', label: 'Format' },
-  { id: 'duplicate', label: 'Dupe' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'duplicate', label: 'Dupes' },
   { id: 'length', label: 'Length' },
   { id: 'link', label: 'Links' },
 ];
@@ -28,13 +28,11 @@ export default function TabBar({ activeTab, onChange }: TabBarProps) {
   );
 
   function count(id: ActiveTab): number {
-    return id === 'all'
-      ? visible.length
-      : visible.filter(i => i.type === id).length;
+    return id === 'all' ? visible.length : visible.filter(i => i.type === id).length;
   }
 
   return (
-    <div className="flex border-b border-gray-200 overflow-x-auto shrink-0">
+    <div className="flex border-b border-gray-100 dark:border-[#3a3a3c] overflow-x-auto scrollbar-hide shrink-0 bg-white dark:bg-[#2c2c2e] px-1">
       {TABS.map(tab => {
         const n = count(tab.id);
         const active = activeTab === tab.id;
@@ -42,15 +40,15 @@ export default function TabBar({ activeTab, onChange }: TabBarProps) {
           <button
             key={tab.id}
             onClick={() => onChange(tab.id)}
-            className={`px-2 py-1.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+            className={`flex items-center gap-1 px-2.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
               active
-                ? 'border-blue-600 text-blue-600 font-medium'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400 font-semibold'
+                : 'border-transparent text-gray-400 dark:text-[#98989d] hover:text-gray-600 dark:hover:text-white'
             }`}
           >
             {tab.label}
             {n > 0 && (
-              <span className={`ml-1 rounded-full px-1 ${active ? 'bg-blue-100' : 'bg-gray-100'}`}>
+              <span className={`text-[10px] font-medium ${active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-[#636366]'}`}>
                 {n}
               </span>
             )}
