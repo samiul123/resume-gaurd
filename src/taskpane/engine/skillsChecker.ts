@@ -54,6 +54,11 @@ function extractMatches(text: string, dict: Map<string, string>): string[] {
  *  meaningful internal caps ("JavaScript" vs "javascript"). */
 const lc1 = (s: string) => (s.length === 0 ? s : s[0].toLowerCase() + s.slice(1));
 
+function sectionForPara(doc: ParsedDocument, paraIndex: number): string {
+  const section = doc.sections.find(s => s.paragraphs.some(p => p.index === paraIndex));
+  return section ? section.title : 'Document';
+}
+
 export function checkSkills(
   doc: ParsedDocument,
   userDict: DictEntry[],
@@ -63,13 +68,13 @@ export function checkSkills(
   const dict = buildDict(userDict);
 
   // Collect occurrences from ALL paragraphs (used for inconsistency check)
-  const occurrences = new Map<string, Set<string>>();
+  const occurrences = new Map<string, { forms: Set<string>; firstParaIndex: number }>();
   for (const para of doc.paragraphs) {
     for (const token of extractMatches(para.text, dict)) {
       const norm = normalise(token);
-      const forms = occurrences.get(norm) ?? new Set<string>();
-      forms.add(token);
-      occurrences.set(norm, forms);
+      const entry = occurrences.get(norm) ?? { forms: new Set<string>(), firstParaIndex: para.index };
+      entry.forms.add(token);
+      occurrences.set(norm, entry);
     }
   }
 
@@ -87,7 +92,7 @@ export function checkSkills(
     }
   }
 
-  for (const [norm, forms] of occurrences) {
+  for (const [norm, { forms, firstParaIndex }] of occurrences) {
     const canonical = dict.get(norm)!;
     const isIgnored = ignoreRules.some(
       r => r.issueType === 'skill' && normalise(r.value) === norm
@@ -110,7 +115,7 @@ export function checkSkills(
         severity: 'error',
         title: 'Inconsistent skill spelling',
         description: `Used interchangeably: ${[...forms].map(f => `"${f}"`).join(', ')}. Canonical: "${canonical}"`,
-        location: 'Document',
+        location: sectionForPara(doc, firstParaIndex),
         searchText: firstForm,
         replacement: canonical,
       });
@@ -129,7 +134,7 @@ export function checkSkills(
         severity: 'warning',
         title: `Non-canonical spelling: "${form}"`,
         description: `Standard spelling is "${canonical}"`,
-        location: 'Document',
+        location: sectionForPara(doc, firstParaIndex),
         searchText: form,
         replacement: canonical,
       });
@@ -197,7 +202,7 @@ export function checkSkills(
               severity: 'warning',
               title: `Possible misspelling: "${token}"`,
               description: `Did you mean "${bestCanonical}"?`,
-              location: 'Document',
+              location: sectionForPara(doc, para.index),
               searchText: token,
               replacement: bestCanonical,
             });
