@@ -16,7 +16,7 @@ export default function Sidebar({ onRescan, scanning }: SidebarProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('all');
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden relative">
+    <div className="flex flex-col flex-1 overflow-hidden relative bg-white dark:bg-[#1c1c1e]">
       <TopBar
         onRescan={onRescan}
         scanning={scanning}

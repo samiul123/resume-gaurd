@@ -15,23 +15,23 @@ export function SettingsPanel() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden">
-      <div className="flex border-b border-gray-200 shrink-0">
+    <div className="flex flex-col flex-1 overflow-hidden bg-white dark:bg-[#1c1c1e]">
+      <div className="flex border-b border-gray-100 dark:border-[#3a3a3c] shrink-0 px-1 bg-white dark:bg-[#2c2c2e]">
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-2 text-xs border-b-2 transition-colors ${
+            className={`px-3 py-2.5 text-xs border-b-2 transition-colors ${
               activeTab === tab.id
-                ? 'border-blue-600 text-blue-600 font-medium'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400 font-semibold'
+                : 'border-transparent text-gray-400 dark:text-[#98989d] hover:text-gray-600 dark:hover:text-white'
             }`}
           >
             {tab.label}
           </button>
         ))}
       </div>
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-4">
         {activeTab === 'general' && <GeneralSettings />}
         {activeTab === 'dictionary' && <DictionaryPanel />}
         {activeTab === 'ignored' && <IgnoredRulesPanel />}
