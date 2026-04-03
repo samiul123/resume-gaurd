@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import ScanModal from './components/ScanModal';
-import NewSkillPopup from './components/NewSkillPopup';
 import { useIssueStore } from './store/useIssueStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { startWatcher } from './office/watcher';
@@ -43,7 +42,6 @@ export default function App() {
         />
       )}
       <Sidebar onRescan={() => handleScan()} scanning={appState === 'scanning'} />
-      <NewSkillPopup />
     </div>
   );
 }

@@ -3,15 +3,29 @@ import type { ParsedDocument, ParsedParagraph, ParsedSection, SectionType } from
 const SECTION_KEYWORDS: Record<string, SectionType> = {
   experience: 'experience',
   'work experience': 'experience',
+  'professional experience': 'experience',
+  'relevant experience': 'experience',
+  'work history': 'experience',
+  'employment history': 'experience',
   employment: 'experience',
   education: 'education',
+  'educational background': 'education',
   skills: 'skills',
   'technical skills': 'skills',
+  'core competencies': 'skills',
+  'key skills': 'skills',
   projects: 'projects',
+  'personal projects': 'projects',
+  'side projects': 'projects',
   summary: 'summary',
+  'professional summary': 'summary',
+  'career summary': 'summary',
+  profile: 'summary',
+  'career objective': 'summary',
   objective: 'summary',
   certifications: 'certifications',
   certificates: 'certifications',
+  'licenses and certifications': 'certifications',
 };
 
 const URL_REGEX = /https?:\/\/[^\s,)>\]"']+/g;
@@ -58,10 +72,24 @@ function detectSections(paragraphs: ParsedParagraph[]): ParsedSection[] {
     const sectionType = SECTION_KEYWORDS[key];
     const looksLikeHeading =
       para.isBold || para.styleName.toLowerCase().includes('heading');
+    // Role/project title lines are bold but contain pipes or commas (tech stack inline).
+    // Real section headings are short and plain — exclude content lines from being treated as breaks.
+    const looksLikeSectionTitle =
+      looksLikeHeading &&
+      !para.text.includes('|') &&
+      !para.text.includes(',');
 
-    if (sectionType && looksLikeHeading) {
+    if (sectionType && looksLikeSectionTitle) {
       if (current) sections.push(current);
       current = { type: sectionType, title: para.text, titleIndex: para.index, paragraphs: [] };
+    } else if (looksLikeSectionTitle && current !== null) {
+      // Unrecognised heading that appears after the first recognised section — break
+      // the current section to prevent paragraph bleed-through.
+      // Guard (current !== null): bold lines before the first recognised section
+      // (name, contact block) are intentionally excluded so they never appear as
+      // section titles and skew format-consistency comparisons.
+      sections.push(current);
+      current = { type: 'other', title: para.text, titleIndex: para.index, paragraphs: [] };
     } else if (current) {
       current.paragraphs.push(para);
     }

@@ -7,10 +7,13 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sideload": "mkdir -p ~/Library/Containers/com.microsoft.Word/Data/Documents/wef && cp manifest.xml ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/manifest.xml",
+    "remove": "rm -f ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/manifest.xml"
   },
   "dependencies": {
     "chrono-node": "^2.7.0",
+    "compromise": "^14.15.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^4.5.4"
@@ -28,6 +31,6 @@
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.2",
-    "vite": "^8.0.3"
+    "vite": "^6.0.0"
   }
 }

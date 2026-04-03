@@ -1,9 +1,16 @@
 import type { Issue, DictEntry, IgnoreRule, ParsedDocument } from '../types';
 import { normalise, similarity } from '../utils';
+import nlp from 'compromise';
 import canonicalSkillsData from '../data/canonical-skills.json';
 
-const canonicalSkills = canonicalSkillsData as string[];
-const BASE_MAP = new Map<string, string>(canonicalSkills.map(s => [normalise(s), s]));
+interface SkillEntry { name: string; properNoun: boolean }
+const canonicalSkills = canonicalSkillsData as SkillEntry[];
+
+const BASE_MAP = new Map<string, string>(canonicalSkills.map(s => [normalise(s.name), s.name]));
+/** Normalised keys of skills that are proper nouns (trademarks / brand names). */
+const PROPER_NOUN_NORMS = new Set<string>(
+  canonicalSkills.filter(s => s.properNoun).map(s => normalise(s.name))
+);
 
 function buildDict(userEntries: DictEntry[]): Map<string, string> {
   const dict = new Map(BASE_MAP);
@@ -11,12 +18,41 @@ function buildDict(userEntries: DictEntry[]): Map<string, string> {
   return dict;
 }
 
-function tokenize(text: string): string[] {
-  return text
-    .split(/[,;|•()\[\]{}]+/)
-    .flatMap(chunk => chunk.trim().split(/\s+/))
-    .filter(w => w.length > 1);
+/** Max n-gram length — covers the longest multi-word skill in the dictionary
+ *  (e.g. "Ruby on Rails", "Apache HTTP Server"). */
+const MAX_NGRAM = 3;
+
+/** Greedy longest-match extraction of known skills.
+ *  At each position, tries 3-gram → 2-gram → 1-gram and takes the first that
+ *  hits the dict. Returns raw phrases ("Spring Boot", "React") for the forms set. */
+function extractMatches(text: string, dict: Map<string, string>): string[] {
+  const tokens: string[] = [];
+  const chunks = text.split(/[,;|•()\[\]{}/]+/).map(c => c.trim()).filter(Boolean);
+  for (const chunk of chunks) {
+    const words = chunk.split(/\s+/).map(w => w.replace(/[.!?]+$/, '')).filter(w => w.length > 1);
+    let i = 0;
+    while (i < words.length) {
+      let matched = false;
+      for (let n = Math.min(MAX_NGRAM, words.length - i); n >= 1; n--) {
+        const phrase = words.slice(i, i + n).join(' ');
+        if (dict.has(normalise(phrase))) {
+          tokens.push(phrase);
+          i += n;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) i++;
+    }
+  }
+  return tokens;
 }
+
+
+/** Lowercase the first character only — used to ignore sentence-position capitalisation
+ *  for common nouns (e.g. "Microservices" vs "microservices") while preserving
+ *  meaningful internal caps ("JavaScript" vs "javascript"). */
+const lc1 = (s: string) => (s.length === 0 ? s : s[0].toLowerCase() + s.slice(1));
 
 export function checkSkills(
   doc: ParsedDocument,
@@ -26,15 +62,28 @@ export function checkSkills(
   const issues: Issue[] = [];
   const dict = buildDict(userDict);
 
-  // Collect all occurrences: normalised → set of raw forms seen
+  // Collect occurrences from ALL paragraphs (used for inconsistency check)
   const occurrences = new Map<string, Set<string>>();
   for (const para of doc.paragraphs) {
-    for (const token of tokenize(para.text)) {
+    for (const token of extractMatches(para.text, dict)) {
       const norm = normalise(token);
-      if (!dict.has(norm)) continue;
       const forms = occurrences.get(norm) ?? new Set<string>();
       forms.add(token);
       occurrences.set(norm, forms);
+    }
+  }
+
+  // Collect occurrences from Skills sections only (used for common-noun non-canonical check)
+  const skillsOccurrences = new Map<string, Set<string>>();
+  for (const section of doc.sections) {
+    if (section.type !== 'skills') continue;
+    for (const para of section.paragraphs) {
+      for (const token of extractMatches(para.text, dict)) {
+        const norm = normalise(token);
+        const forms = skillsOccurrences.get(norm) ?? new Set<string>();
+        forms.add(token);
+        skillsOccurrences.set(norm, forms);
+      }
     }
   }
 
@@ -45,7 +94,15 @@ export function checkSkills(
     );
     if (isIgnored) continue;
 
-    if (forms.size > 1) {
+    // User-added dictionary entries are treated as proper nouns (explicit user choice)
+    const isProper = PROPER_NOUN_NORMS.has(norm) || userDict.some(e => e.normalised === norm);
+
+    // --- Inconsistency check (all sections) ---
+    // Proper nouns: strict comparison — "Java" vs "java" are genuinely different
+    // Common nouns: lc1 comparison — "Microservices" vs "microservices" are the same
+    const effectiveForms = isProper ? forms : new Set([...forms].map(lc1));
+
+    if (effectiveForms.size > 1) {
       issues.push({
         id: crypto.randomUUID(),
         type: 'skill',
@@ -54,8 +111,15 @@ export function checkSkills(
         description: `Used interchangeably: ${[...forms].map(f => `"${f}"`).join(', ')}. Canonical: "${canonical}"`,
         location: 'Document',
       });
-    } else if (!forms.has(canonical)) {
-      const [form] = forms;
+      continue; // don't also emit non-canonical for the same skill
+    }
+
+    // --- Non-canonical check ---
+    // Proper nouns: check everywhere — "java" in experience bullets should be flagged
+    // Common nouns: check Skills sections only — "microservices" in prose is grammatically fine
+    const formsToCheck = isProper ? forms : (skillsOccurrences.get(norm) ?? new Set<string>());
+    if (formsToCheck.size > 0 && !formsToCheck.has(canonical)) {
+      const [form] = formsToCheck;
       issues.push({
         id: crypto.randomUUID(),
         type: 'skill',
@@ -67,44 +131,65 @@ export function checkSkills(
     }
   }
 
-  // --- Unknown skill suggestions (info issues for popup) ---
-  // Scope to Skills sections only to avoid false positives in prose bullets
-  const seenUnknown = new Set<string>();
-  for (const section of doc.sections) {
-    if (section.type !== 'skills') continue;
-    for (const para of section.paragraphs) {
-      for (const token of tokenize(para.text)) {
-        const norm = normalise(token);
-        if (norm.length < 3) continue;
-        if (dict.has(norm)) continue;        // already known
-        if (seenUnknown.has(norm)) continue; // already queued
-        const isIgnored = ignoreRules.some(
-          r => r.issueType === 'skill' && normalise(r.value) === norm
-        );
-        if (isIgnored) continue;
+  // --- Misspelling check ---
+  // Greedy longest-match scan across ALL paragraphs. Only nouns/proper nouns
+  // (per compromise POS tags) are checked — verbs, conjunctions, prepositions etc.
+  // are skipped to avoid false positives in prose bullets.
+  const seenMisspelling = new Set<string>();
+  for (const para of doc.paragraphs) {
+    // Build a set of noun word texts for this paragraph
+    const nounWords = new Set<string>(
+      (nlp(para.text).json()[0]?.terms ?? [])
+        .filter((t: { text: string; tags: string[] }) =>
+          t.tags.includes('Noun') || t.tags.includes('ProperNoun'))
+        .map((t: { text: string; tags: string[] }) => t.text)
+    );
 
-        // Find closest canonical by normalised similarity
-        let bestSim = 0;
-        let bestCanonical = '';
-        for (const [cNorm, cCanonical] of dict) {
-          const sim = similarity(norm, cNorm);
-          if (sim > bestSim) {
-            bestSim = sim;
-            bestCanonical = cCanonical;
+    const chunks = para.text.split(/[,;|•()\[\]{}/]+/).map(c => c.trim()).filter(Boolean);
+    for (const chunk of chunks) {
+      const words = chunk.split(/\s+/).map(w => w.replace(/[.!?]+$/, '')).filter(w => w.length > 1);
+      let i = 0;
+      while (i < words.length) {
+        // Skip non-nouns entirely
+        if (!nounWords.has(words[i])) { i++; continue; }
+        let advanced = false;
+        for (let n = Math.min(MAX_NGRAM, words.length - i); n >= 1; n--) {
+          const slice = words.slice(i, i + n);
+          // All words in the n-gram must be nouns — prevents "microservices and" style matches
+          if (!slice.every(w => nounWords.has(w))) continue;
+          const token = slice.join(' ');
+          const norm = normalise(token);
+          if (norm.length < 3) continue;
+          if (dict.has(norm)) { i += n; advanced = true; break; } // exact match — skip
+          if (seenMisspelling.has(norm)) { i += n; advanced = true; break; }
+          const isIgnored = ignoreRules.some(
+            r => r.issueType === 'skill' && normalise(r.value) === norm
+          );
+          if (isIgnored) continue;
+
+          let bestSim = 0;
+          let bestCanonical = '';
+          for (const [cNorm, cCanonical] of dict) {
+            const sim = similarity(norm, cNorm);
+            if (sim > bestSim) { bestSim = sim; bestCanonical = cCanonical; }
+          }
+
+          if (bestSim > 0.8) {
+            seenMisspelling.add(norm);
+            issues.push({
+              id: crypto.randomUUID(),
+              type: 'skill',
+              severity: 'warning',
+              title: `Possible misspelling: "${token}"`,
+              description: `Did you mean "${bestCanonical}"?`,
+              location: 'Document',
+            });
+            i += n;
+            advanced = true;
+            break;
           }
         }
-
-        if (bestSim > 0.8) {
-          seenUnknown.add(norm);
-          issues.push({
-            id: crypto.randomUUID(),
-            type: 'skill',
-            severity: 'info',
-            title: `Unknown skill: "${token}"`,
-            description: `Did you mean "${bestCanonical}"? Add it to your dictionary or dismiss.`,
-            location: section.title,
-          });
-        }
+        if (!advanced) i++;
       }
     }
   }

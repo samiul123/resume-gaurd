@@ -1,4 +1,5 @@
 import { useIssueStore } from '../store/useIssueStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import type { Issue } from '../types';
 
 export type ActiveTab = 'all' | Issue['type'];
@@ -20,11 +21,16 @@ interface TabBarProps {
 
 export default function TabBar({ activeTab, onChange }: TabBarProps) {
   const issues = useIssueStore(s => s.issues);
+  const ignoreRules = useSettingsStore(s => s.ignoreRules);
+
+  const visible = issues.filter(
+    issue => !ignoreRules.some(r => r.issueType === issue.type && issue.title.includes(r.value))
+  );
 
   function count(id: ActiveTab): number {
     return id === 'all'
-      ? issues.length
-      : issues.filter(i => i.type === id).length;
+      ? visible.length
+      : visible.filter(i => i.type === id).length;
   }
 
   return (
