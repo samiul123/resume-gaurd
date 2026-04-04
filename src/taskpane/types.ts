@@ -47,6 +47,8 @@ export interface ParsedParagraph {
   text: string;
   isBold: boolean;
   isItalic: boolean;
+  isUnderline: boolean;
+  isAllCaps: boolean;
   fontSize: number | null;
   fontName: string | null;
   alignment: string;

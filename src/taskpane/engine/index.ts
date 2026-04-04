@@ -19,7 +19,7 @@ export async function runScan(settings: Settings): Promise<Issue[]> {
       settings.officialSpellingsEnabled ? checkSkills(doc, dictEntries, ignoreRules) : []
     ),
     Promise.resolve(checkTimeline(doc, ignoreRules)),
-    Promise.resolve(checkFormat(doc, ignoreRules)),
+    checkFormat(doc, ignoreRules),
     Promise.resolve(checkDuplicates(doc, ignoreRules)),
     Promise.resolve(checkLength(doc, ignoreRules)),
     settings.linkValidationEnabled ? checkLinks(doc, ignoreRules) : Promise.resolve([]),
