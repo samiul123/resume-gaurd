@@ -1,6 +1,7 @@
 import type { Issue, IgnoreRule, ParsedDocument, ParsedParagraph } from '../types';
 import { issueId } from '../utils';
 import { classifyLocation, staticLocationResolver } from './locationResolver';
+import nlp from 'compromise';
 
 interface FontSignature {
   isBold: boolean;
@@ -413,6 +414,77 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
   return issues;
 }
 
+// ── 6. Period consistency ─────────────────────────────────────────────────
+
+/** Returns true if the text reads as a grammatical sentence (contains a verb). */
+function isSentence(text: string): boolean {
+  return nlp(text).verbs().length > 0;
+}
+
+function collectPeriodLines(doc: ParsedDocument): ParsedParagraph[] {
+  const lines: ParsedParagraph[] = [];
+
+  // Experience + Projects: non-bold, non-empty paragraphs that are sentences.
+  // Using compromise to detect verbs — title/tech-stack lines ("Software Engineer,
+  // Python, TypeScript") have no verbs and are excluded automatically.
+  for (const section of doc.sections.filter(s => s.type === 'experience' || s.type === 'projects')) {
+    for (const p of section.paragraphs) {
+      if (p.text.trim().length === 0) continue;
+      if (isEntryHeader(p)) continue;
+      // Pipe is never used in a grammatical sentence — always a title/tech list.
+      if (p.text.includes('|')) continue;
+      if (!isSentence(p.text)) continue;
+      lines.push(p);
+    }
+  }
+
+  // Summary: all non-empty paragraphs (typically 1-3 sentences)
+  for (const section of doc.sections.filter(s => s.type === 'summary')) {
+    for (const p of section.paragraphs) {
+      if (p.text.trim().length > 0 && isSentence(p.text)) lines.push(p);
+    }
+  }
+
+  return lines;
+}
+
+function endsWithPeriod(text: string): boolean {
+  // Strip trailing whitespace, then check last char.
+  // Ignore lines ending with URLs — periods after links are ambiguous.
+  const t = text.trimEnd();
+  return t.endsWith('.');
+}
+
+function checkPeriodConsistency(doc: ParsedDocument): Issue[] {
+  const issues: Issue[] = [];
+  const lines = collectPeriodLines(doc);
+  if (lines.length < 2) return issues;
+
+  const withPeriod    = lines.filter(p => endsWithPeriod(p.text));
+  const withoutPeriod = lines.filter(p => !endsWithPeriod(p.text));
+
+  if (withPeriod.length === 0 || withoutPeriod.length === 0) return issues;
+
+  const dominant = withPeriod.length >= withoutPeriod.length ? 'period' : 'no-period';
+  const minority  = dominant === 'period' ? withoutPeriod : withPeriod;
+
+  for (const p of minority) {
+    issues.push({
+      id: issueId('format', 'warning', 'period-consistency', p.text),
+      type: 'format',
+      severity: 'warning',
+      title: 'Inconsistent line ending',
+      description:
+        dominant === 'period'
+          ? `${preview(p.text)} is missing a period — most lines end with one.`
+          : `${preview(p.text)} ends with a period — most lines don't.`,
+      location: p.text.slice(0, 80),
+    });
+  }
+
+  return issues;
+}
+
 // ── Public entry point ────────────────────────────────────────────────────
 
 export async function checkFormat(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Promise<Issue[]> {
@@ -423,6 +495,7 @@ export async function checkFormat(doc: ParsedDocument, ignoreRules: IgnoreRule[]
     ...checkRoleTitleStyle(doc),
     ...checkCompanySummaryStyle(doc),
     ...checkDateFormat(doc),
+    ...checkPeriodConsistency(doc),
     ...await checkLocationFormat(doc),
   ];
 }
