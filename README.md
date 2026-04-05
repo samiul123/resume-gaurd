@@ -10,6 +10,8 @@ Resume Guard runs as a task pane sidebar inside Microsoft Word. It performs dete
 
 Every fix is one-click and undoable via Ctrl+Z. Every flag can be dismissed for the session or permanently ignored.
 
+![Resume Guard in action](docs/Resume_Guard.png?v=2)
+
 ---
 
 ## Tech Stack
