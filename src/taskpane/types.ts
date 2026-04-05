@@ -45,13 +45,14 @@ export type SectionType =
 export interface ParsedParagraph {
   index: number;
   text: string;
-  isBold: boolean;
-  isItalic: boolean;
+  isBold: boolean | null;    // null = mixed bold within the paragraph (Office.js signal)
+  isItalic: boolean | null;  // null = mixed italic within the paragraph
   isUnderline: boolean;
   isAllCaps: boolean;
   fontSize: number | null;
   fontName: string | null;
   alignment: string;
+  leftIndent: number;   // paragraph left indent in points; > 0 for list/bullet paragraphs
   styleName: string;
   hyperlinks: string[];
 }

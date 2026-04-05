@@ -3,91 +3,6 @@ import { issueId } from '../utils';
 import { classifyLocation, staticLocationResolver } from './locationResolver';
 import nlp from 'compromise';
 
-interface FontSignature {
-  isBold: boolean;
-  isItalic: boolean;
-  isUnderline: boolean;
-  isAllCaps: boolean;
-  fontSize: number | null;
-  fontName: string | null;
-  alignment: string;
-}
-
-// Section titles may derive bold/size from a Word paragraph style rather than direct
-// character formatting, so p.font.bold returns null (→ false) even when the title
-// renders bold.  Including styleName catches style-level deviations too.
-interface TitleSignature extends FontSignature {
-  styleName: string;
-}
-
-function sig(p: ParsedParagraph): FontSignature {
-  return {
-    isBold: p.isBold,
-    isItalic: p.isItalic,
-    isUnderline: p.isUnderline,
-    isAllCaps: p.isAllCaps,
-    fontSize: p.fontSize,
-    fontName: p.fontName,
-    alignment: p.alignment,
-  };
-}
-
-function titleSig(p: ParsedParagraph): TitleSignature {
-  return { ...sig(p), styleName: p.styleName };
-}
-
-function sigsEqual(a: FontSignature, b: FontSignature): boolean {
-  return (
-    a.isBold === b.isBold &&
-    a.isItalic === b.isItalic &&
-    a.isUnderline === b.isUnderline &&
-    a.isAllCaps === b.isAllCaps &&
-    a.fontSize === b.fontSize &&
-    a.fontName === b.fontName &&
-    a.alignment === b.alignment
-  );
-}
-
-function titleSigsEqual(a: TitleSignature, b: TitleSignature): boolean {
-  return sigsEqual(a, b) && a.styleName === b.styleName;
-}
-
-/** Produces a human-readable list of what differs, e.g. "bold (regular vs bold), size (11pt vs 12pt)". */
-function describeDiff(actual: FontSignature, expected: FontSignature): string {
-  const parts: string[] = [];
-
-  if (actual.isBold !== expected.isBold)
-    parts.push(`weight (${actual.isBold ? 'bold' : 'regular'} vs ${expected.isBold ? 'bold' : 'regular'})`);
-
-  if (actual.isItalic !== expected.isItalic)
-    parts.push(`style (${actual.isItalic ? 'italic' : 'non-italic'} vs ${expected.isItalic ? 'italic' : 'non-italic'})`);
-
-  if (actual.isUnderline !== expected.isUnderline)
-    parts.push(`underline (${actual.isUnderline ? 'underlined' : 'not underlined'} vs ${expected.isUnderline ? 'underlined' : 'not underlined'})`);
-
-  if (actual.isAllCaps !== expected.isAllCaps)
-    parts.push(`caps (${actual.isAllCaps ? 'all caps' : 'mixed case'} vs ${expected.isAllCaps ? 'all caps' : 'mixed case'})`);
-
-  if (actual.fontSize !== expected.fontSize && actual.fontSize !== null && expected.fontSize !== null)
-    parts.push(`size (${actual.fontSize}pt vs ${expected.fontSize}pt)`);
-
-  if (actual.fontName !== expected.fontName && actual.fontName && expected.fontName)
-    parts.push(`font ('${actual.fontName}' vs '${expected.fontName}')`);
-
-  if (actual.alignment !== expected.alignment)
-    parts.push(`alignment (${actual.alignment} vs ${expected.alignment})`);
-
-  return parts.length > 0 ? parts.join(', ') : 'unknown property';
-}
-
-function describeTitleDiff(actual: TitleSignature, expected: TitleSignature): string {
-  const base = describeDiff(actual, expected);
-  if (actual.styleName !== expected.styleName) {
-    const styleNote = `paragraph style ('${actual.styleName}' vs '${expected.styleName}')`;
-    return base !== 'unknown property' ? `${base}, ${styleNote}` : styleNote;
-  }
-  return base;
-}
 
 function modal<T>(sigs: T[]): T | null {
   if (sigs.length === 0) return null;
@@ -113,18 +28,82 @@ const FULL_MONTH_RE = /\b(January|February|March|April|May|June|July|August|Sept
 const ABBR_MONTH_RE = /\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/;
 
 function isBullet(p: ParsedParagraph): boolean {
-  return BULLET_START.test(p.text) || p.styleName.toLowerCase().includes('list');
+  return (
+    BULLET_START.test(p.text) ||
+    p.styleName.toLowerCase().includes('list') ||
+    p.leftIndent > 0
+  );
 }
 
 function isEntryHeader(p: ParsedParagraph): boolean {
-  return p.isBold && !isBullet(p) && p.text.length > 0;
+  return p.isBold === true && !isBullet(p) && p.text.length > 0;
 }
 
 function preview(text: string, len = 60): string {
   return `"${text.slice(0, len)}${text.length > len ? '…' : ''}"`;
 }
 
-// ── 1. Section title font style consistency ────────────────────────────────
+// ── Section title signature helpers ──────────────────────────────────────
+
+interface TitleSignature {
+  isBold: boolean | null;
+  isItalic: boolean | null;
+  isUnderline: boolean;
+  isAllCaps: boolean;
+  fontSize: number | null;
+  fontName: string | null;
+  alignment: string;
+  styleName: string;
+}
+
+function titleSig(p: ParsedParagraph): TitleSignature {
+  return {
+    isBold: p.isBold,
+    isItalic: p.isItalic,
+    isUnderline: p.isUnderline,
+    isAllCaps: p.isAllCaps,
+    fontSize: p.fontSize,
+    fontName: p.fontName,
+    alignment: p.alignment,
+    styleName: p.styleName,
+  };
+}
+
+function titleSigsEqual(a: TitleSignature, b: TitleSignature): boolean {
+  return (
+    a.isBold === b.isBold &&
+    a.isItalic === b.isItalic &&
+    a.isUnderline === b.isUnderline &&
+    a.isAllCaps === b.isAllCaps &&
+    a.fontSize === b.fontSize &&
+    a.fontName === b.fontName &&
+    a.alignment === b.alignment &&
+    a.styleName === b.styleName
+  );
+}
+
+function describeTitleDiff(actual: TitleSignature, expected: TitleSignature): string {
+  const parts: string[] = [];
+  if (actual.isBold !== expected.isBold)
+    parts.push(`weight (${actual.isBold ? 'bold' : 'regular'} vs ${expected.isBold ? 'bold' : 'regular'})`);
+  if (actual.isItalic !== expected.isItalic)
+    parts.push(`style (${actual.isItalic ? 'italic' : 'non-italic'} vs ${expected.isItalic ? 'italic' : 'non-italic'})`);
+  if (actual.isUnderline !== expected.isUnderline)
+    parts.push(`underline (${actual.isUnderline ? 'underlined' : 'not underlined'} vs ${expected.isUnderline ? 'underlined' : 'not underlined'})`);
+  if (actual.isAllCaps !== expected.isAllCaps)
+    parts.push(`caps (${actual.isAllCaps ? 'all caps' : 'mixed case'} vs ${expected.isAllCaps ? 'all caps' : 'mixed case'})`);
+  if (actual.fontSize !== expected.fontSize && actual.fontSize !== null && expected.fontSize !== null)
+    parts.push(`size (${actual.fontSize}pt vs ${expected.fontSize}pt)`);
+  if (actual.fontName !== expected.fontName && actual.fontName && expected.fontName)
+    parts.push(`font ('${actual.fontName}' vs '${expected.fontName}')`);
+  if (actual.alignment !== expected.alignment)
+    parts.push(`alignment (${actual.alignment} vs ${expected.alignment})`);
+  if (actual.styleName !== expected.styleName)
+    parts.push(`paragraph style ('${actual.styleName}' vs '${expected.styleName}')`);
+  return parts.length > 0 ? parts.join(', ') : 'unknown property';
+}
+
+// ── 1. Section title font style consistency ───────────────────────────────
 
 function checkSectionTitleStyle(doc: ParsedDocument): Issue[] {
   const issues: Issue[] = [];
@@ -141,13 +120,12 @@ function checkSectionTitleStyle(doc: ParsedDocument): Issue[] {
   for (const p of titleParas) {
     const ts = titleSig(p);
     if (!titleSigsEqual(ts, titleModal)) {
-      const diff = describeTitleDiff(ts, titleModal);
       issues.push({
         id: issueId('format', 'warning', 'title-style', p.text),
         type: 'format',
         severity: 'warning',
         title: 'Section title formatting inconsistency',
-        description: `${preview(p.text)} differs in ${diff}.`,
+        description: `${preview(p.text)} differs in ${describeTitleDiff(ts, titleModal)}.`,
         location: p.text,
       });
     }
@@ -156,80 +134,7 @@ function checkSectionTitleStyle(doc: ParsedDocument): Issue[] {
   return issues;
 }
 
-// ── 2. Role title font style consistency ──────────────────────────────────
-
-function checkRoleTitleStyle(doc: ParsedDocument): Issue[] {
-  const issues: Issue[] = [];
-
-  const entryHeaders = doc.sections
-    .filter(s => s.type === 'experience' || s.type === 'projects')
-    .flatMap(s => s.paragraphs.filter(isEntryHeader));
-
-  if (entryHeaders.length < 2) return issues;
-
-  const roleModal = modal(entryHeaders.map(sig));
-  if (!roleModal) return issues;
-
-  for (const p of entryHeaders) {
-    const s = sig(p);
-    if (!sigsEqual(s, roleModal)) {
-      const diff = describeDiff(s, roleModal);
-      issues.push({
-        id: issueId('format', 'warning', 'role-style', p.text),
-        type: 'format',
-        severity: 'warning',
-        title: 'Role title formatting inconsistency',
-        description: `${preview(p.text)} differs in ${diff}.`,
-        location: p.text.slice(0, 80),
-      });
-    }
-  }
-
-  return issues;
-}
-
-// ── 3. Company summary font style consistency ─────────────────────────────
-
-function checkCompanySummaryStyle(doc: ParsedDocument): Issue[] {
-  const issues: Issue[] = [];
-  const summaryParas: ParsedParagraph[] = [];
-
-  for (const section of doc.sections.filter(s => s.type === 'experience')) {
-    const paras = section.paragraphs;
-    for (let i = 0; i < paras.length - 1; i++) {
-      const p = paras[i];
-      const next = paras[i + 1];
-      // Summary: non-bold, non-bullet paragraph immediately after an entry header
-      if (isEntryHeader(p) && !next.isBold && !isBullet(next) && next.text.length > 0 && next.text.length < 250) {
-        summaryParas.push(next);
-      }
-    }
-  }
-
-  if (summaryParas.length < 2) return issues;
-
-  const summaryModal = modal(summaryParas.map(sig));
-  if (!summaryModal) return issues;
-
-  for (const p of summaryParas) {
-    const s = sig(p);
-    if (!sigsEqual(s, summaryModal)) {
-      const diff = describeDiff(s, summaryModal);
-      issues.push({
-        id: issueId('format', 'warning', 'summary-style', p.text),
-        type: 'format',
-        severity: 'warning',
-        title: 'Company summary formatting inconsistency',
-        description: `${preview(p.text)} differs in ${diff}.`,
-        location: p.text.slice(0, 80),
-      });
-    }
-  }
-
-  return issues;
-}
-
-// ── 4. Date format consistency (full month vs abbreviated) ────────────────
+// ── 2. Date format consistency (full month vs abbreviated) ────────────────
 
 function checkDateFormat(doc: ParsedDocument): Issue[] {
   const issues: Issue[] = [];
@@ -416,9 +321,31 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
 
 // ── 6. Period consistency ─────────────────────────────────────────────────
 
-/** Returns true if the text reads as a grammatical sentence (contains a verb). */
+/** Returns true if the text reads as a grammatical sentence (contains a verb).
+ *  Used by the period-consistency check which needs to catch sentences that
+ *  start with noun phrases (e.g. company summaries). */
 function isSentence(text: string): boolean {
   return nlp(text).verbs().length > 0;
+}
+
+/**
+ * Returns true if the text is a resume bullet sentence — i.e. it begins with
+ * a conjugated action verb.
+ *
+ * Resume bullets follow a strict pattern: past tense ("Designed", "Built")
+ * for completed roles or present-participle/gerund ("Building", "Managing")
+ * for ongoing ones. Title and header lines always start with a noun phrase
+ * ("Software Engineer", "Application Status Classifier", "Stibo DX").
+ *
+ * Checking only the first word avoids false positives from proper nouns that
+ * contain common English verb forms mid-phrase (e.g. "Hugging Face",
+ * "Amazon Redshift", "Spring Boot") — a whole-text scan tags those as verbs.
+ */
+function startsLikeBullet(text: string): boolean {
+  const firstWord = text.trim().split(/\s+/)[0];
+  if (!firstWord) return false;
+  const tok = nlp(firstWord);
+  return tok.has('#PastTense') || tok.has('#Gerund');
 }
 
 function collectPeriodLines(doc: ParsedDocument): ParsedParagraph[] {
@@ -485,6 +412,224 @@ function checkPeriodConsistency(doc: ParsedDocument): Issue[] {
   return issues;
 }
 
+// ── 7. Font family consistency ────────────────────────────────────────────
+//
+// Two sub-checks:
+//   A. Cross-paragraph (whole document, including header and contact line):
+//      every paragraph's fontName must match the modal. The name and contact
+//      line are included so a stray font in the header is caught.
+//   B. Within-paragraph (all paragraphs): when a paragraph contains characters
+//      in multiple font families Office.js returns null for font.name at the
+//      paragraph level — we treat that as the mixed-formatting signal. This
+//      catches a single word set to a different typeface anywhere, including
+//      individual characters inside the header name line.
+//      Guard: only fires when a document-wide modal exists so that documents
+//      where every paragraph inherits its font from a Word style (all null) do
+//      not produce false positives.
+
+function checkFontFamilyConsistency(doc: ParsedDocument): Issue[] {
+  const issues: Issue[] = [];
+
+  // ── A. Cross-paragraph: whole document ───────────────────────────────
+  const parasWithFont = doc.paragraphs.filter(
+    p => p.text.trim().length > 0 && p.fontName !== null,
+  );
+  const modalFont = modal(parasWithFont.map(p => p.fontName!));
+
+  if (modalFont) {
+    for (const p of parasWithFont) {
+      if (p.fontName !== modalFont) {
+        issues.push({
+          id: issueId('format', 'warning', 'font-family', p.text),
+          type: 'format',
+          severity: 'warning',
+          title: 'Inconsistent font family',
+          description: `${preview(p.text)} uses '${p.fontName}' — most text uses '${modalFont}'.`,
+          location: p.text.slice(0, 80),
+        });
+      }
+    }
+
+    // ── B. Within-paragraph: all paragraphs (fontName null = mixed families) ──
+    for (const p of doc.paragraphs.filter(p => p.text.trim().length > 0 && p.fontName === null)) {
+      issues.push({
+        id: issueId('format', 'warning', 'font-family-mixed', p.text),
+        type: 'format',
+        severity: 'warning',
+        title: 'Mixed font families in paragraph',
+        description: `${preview(p.text)} contains text in more than one font family.`,
+        location: p.text.slice(0, 80),
+      });
+    }
+  }
+
+  return issues;
+}
+
+// ── 8. Font size consistency ───────────────────────────────────────────────
+//
+// Scope: body paragraphs (from the first section title onwards) PLUS the
+// contact line (header paragraphs after the very first non-empty paragraph).
+// The name line (first non-empty paragraph) is intentionally excluded — it is
+// expected to be larger than the rest of the document.
+//
+// Two sub-checks:
+//   A. Cross-paragraph: every in-scope paragraph's fontSize must match the modal.
+//   B. Within-paragraph: fontSize === null means mixed sizes within the paragraph
+//      (Office.js returns null when a paragraph's characters have different sizes).
+//      This catches a single character whose size was changed anywhere in scope.
+
+function checkBodyFontSizeConsistency(doc: ParsedDocument): Issue[] {
+  const issues: Issue[] = [];
+
+  const firstSectionIndex = doc.sections.length > 0 ? doc.sections[0].titleIndex : 0;
+
+  // The name line is the first non-empty paragraph before the first section.
+  const namePara = doc.paragraphs.find(p => p.index < firstSectionIndex && p.text.trim().length > 0);
+  const nameIndex = namePara?.index ?? -1;
+
+  // Contact line = header paragraphs that are not the name line.
+  const contactParas = doc.paragraphs.filter(
+    p => p.index < firstSectionIndex && p.index !== nameIndex && p.text.trim().length > 0,
+  );
+
+  const bodyParas = [
+    ...contactParas,
+    ...doc.paragraphs.filter(p => p.index >= firstSectionIndex && p.text.trim().length > 0),
+  ];
+
+  // Modal computed only from paragraphs with uniform, explicit font sizes.
+  const bodyWithSize = bodyParas.filter(p => p.fontSize !== null);
+  if (bodyWithSize.length < 2) return issues;
+
+  const modalSize = modal(bodyWithSize.map(p => p.fontSize!));
+  if (modalSize === null) return issues;
+
+  // ── A. Cross-paragraph deviations ────────────────────────────────────
+  for (const p of bodyWithSize) {
+    if (p.fontSize !== modalSize) {
+      issues.push({
+        id: issueId('format', 'warning', 'font-size', p.text),
+        type: 'format',
+        severity: 'warning',
+        title: 'Inconsistent font size',
+        description: `${preview(p.text)} is ${p.fontSize}pt — most body text is ${modalSize}pt.`,
+        location: p.text.slice(0, 80),
+      });
+    }
+  }
+
+  // ── B. Within-paragraph mixed sizes (fontSize null = mixed) ──────────
+  for (const p of bodyParas.filter(p => p.fontSize === null)) {
+    issues.push({
+      id: issueId('format', 'warning', 'font-size-mixed', p.text),
+      type: 'format',
+      severity: 'warning',
+      title: 'Mixed font sizes in paragraph',
+      description: `${preview(p.text)} contains characters at different sizes (expected ${modalSize}pt throughout).`,
+      location: p.text.slice(0, 80),
+    });
+  }
+
+  return issues;
+}
+
+// ── Bold consistency ──────────────────────────────────────────────────────
+//
+// Bold is permitted only on:
+//   • The name line (first non-empty paragraph before the first section)
+//   • Section title paragraphs
+//   • Entry headers (role titles, project titles, university names) in
+//     experience / projects / education / certifications sections
+//
+// Every other paragraph is flagged when:
+//   isBold === true  → whole paragraph unexpectedly bold
+//   isBold === null  → some characters inside are bold (character-level deviation)
+
+function checkBoldConsistency(doc: ParsedDocument): Issue[] {
+  const issues: Issue[] = [];
+
+  const firstSectionIndex = doc.sections.length > 0 ? doc.sections[0].titleIndex : 0;
+
+  // Name line: first non-empty paragraph before the first section.
+  const namePara = doc.paragraphs.find(p => p.index < firstSectionIndex && p.text.trim().length > 0);
+
+  // Allowed-bold index set.
+  const allowedIndices = new Set<number>();
+  if (namePara) allowedIndices.add(namePara.index);
+  for (const s of doc.sections) {
+    allowedIndices.add(s.titleIndex);
+    if (s.type === 'experience' || s.type === 'projects' || s.type === 'education' || s.type === 'certifications') {
+      // Non-bullet paragraphs with any bold (true = fully bold like "Stibo DX";
+      // null = mixed bold like "Project Name | Tech Stack | Date") are entry headers.
+      // isBullet() now uses leftIndent > 0 so Word list-style paragraphs are correctly
+      // excluded even when the bullet character is not part of p.text.
+      // Non-bullet paragraphs with bold are entry headers.
+      // For mixed-bold (null) lines, startsLikeBullet() adds a grammar layer:
+      // title lines start with a noun; bullet content that slipped through
+      // indent detection starts with a past-tense/gerund verb → not allowed.
+      for (const p of s.paragraphs) {
+        if (p.text.length === 0 || isBullet(p)) continue;
+        if (p.isBold === true || (p.isBold === null && !startsLikeBullet(p.text))) {
+          allowedIndices.add(p.index);
+        }
+      }
+    }
+  }
+
+  for (const p of doc.paragraphs) {
+    if (p.text.trim().length === 0 || allowedIndices.has(p.index)) continue;
+
+    if (p.isBold === true) {
+      issues.push({
+        id: issueId('format', 'warning', 'bold-unexpected', p.text),
+        type: 'format',
+        severity: 'warning',
+        title: 'Unexpected bold text',
+        description: `${preview(p.text)} is bold — bold should be reserved for the name, section titles, and role/project/university headers.`,
+        location: p.text.slice(0, 80),
+      });
+    } else if (p.isBold === null) {
+      issues.push({
+        id: issueId('format', 'warning', 'bold-mixed', p.text),
+        type: 'format',
+        severity: 'warning',
+        title: 'Unexpected bold text',
+        description: `${preview(p.text)} contains bold characters — bold should only appear on structural lines.`,
+        location: p.text.slice(0, 80),
+      });
+    }
+  }
+
+  return issues;
+}
+
+// ── Italic consistency ────────────────────────────────────────────────────
+//
+// Italic is not permitted anywhere in a standard resume.
+//   isItalic === true  → whole paragraph italic
+//   isItalic === null  → some characters italic (character-level deviation)
+
+function checkItalicConsistency(doc: ParsedDocument): Issue[] {
+  const issues: Issue[] = [];
+
+  for (const p of doc.paragraphs) {
+    if (p.text.trim().length === 0) continue;
+    if (p.isItalic === true || p.isItalic === null) {
+      issues.push({
+        id: issueId('format', 'warning', 'italic', p.text),
+        type: 'format',
+        severity: 'warning',
+        title: 'Italic text detected',
+        description: `${preview(p.text)} uses italic formatting — standard resumes avoid italic throughout.`,
+        location: p.text.slice(0, 80),
+      });
+    }
+  }
+
+  return issues;
+}
+
 // ── Public entry point ────────────────────────────────────────────────────
 
 export async function checkFormat(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Promise<Issue[]> {
@@ -492,10 +637,12 @@ export async function checkFormat(doc: ParsedDocument, ignoreRules: IgnoreRule[]
 
   return [
     ...checkSectionTitleStyle(doc),
-    ...checkRoleTitleStyle(doc),
-    ...checkCompanySummaryStyle(doc),
     ...checkDateFormat(doc),
     ...checkPeriodConsistency(doc),
+    ...checkFontFamilyConsistency(doc),
+    ...checkBodyFontSizeConsistency(doc),
+    ...checkBoldConsistency(doc),
+    ...checkItalicConsistency(doc),
     ...await checkLocationFormat(doc),
   ];
 }

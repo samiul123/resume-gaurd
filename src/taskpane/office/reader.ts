@@ -37,7 +37,7 @@ export async function readDocument(): Promise<ParsedDocument> {
     await context.sync();
 
     for (const p of paragraphs.items) {
-      p.load('text,style,alignment');
+      p.load('text,style,alignment,leftIndent');
       p.font.load('bold,italic,underline,allCaps,size,name');
     }
     await context.sync();
@@ -45,13 +45,14 @@ export async function readDocument(): Promise<ParsedDocument> {
     const parsed: ParsedParagraph[] = paragraphs.items.map((p, index) => ({
       index,
       text: p.text.trim(),
-      isBold: p.font.bold ?? false,
-      isItalic: p.font.italic ?? false,
+      isBold: p.font.bold,
+      isItalic: p.font.italic,
       isUnderline: p.font.underline !== 'None' && p.font.underline !== null,
       isAllCaps: p.font.allCaps ?? false,
       fontSize: p.font.size ?? null,
       fontName: p.font.name ?? null,
       alignment: p.alignment,
+      leftIndent: p.leftIndent ?? 0,
       styleName: p.style,
       hyperlinks: (p.text.match(URL_REGEX) ?? []) as string[],
     }));
@@ -121,7 +122,7 @@ function detectSections(paragraphs: ParsedParagraph[]): ParsedSection[] {
     const key = para.text.toLowerCase().replace(/[^a-z\s]/g, '').trim();
     const sectionType = SECTION_KEYWORDS[key];
     const looksLikeHeading =
-      para.isBold || para.styleName.toLowerCase().includes('heading');
+      para.isBold === true || para.styleName.toLowerCase().includes('heading');
 
     // Role/project title lines are bold but contain pipes or commas (tech stack inline).
     // Real section headings are short and plain.
