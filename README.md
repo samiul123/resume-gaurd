@@ -87,14 +87,69 @@ All checks are deterministic — no LLM, no external API calls (except link vali
 - Microsoft Word (desktop, Windows or Mac)
 - Node.js 18+
 
-### Development
+### HTTPS Certificate
 
+Office Add-ins must be served over HTTPS. This project uses `@vitejs/plugin-basic-ssl`, which auto-generates a self-signed certificate when you run `npm run dev` — no manual setup required.
+
+On first use, open `https://localhost:3000` in your browser, accept the certificate warning, then reload Word. This is a one-time step.
+
+### Setup (first time)
+
+**1. Install dependencies**
 ```bash
 npm install
+```
+
+**2. Start the dev server**
+```bash
 npm run dev
 ```
 
-Then in Word: **Insert → Add-ins → Upload My Add-in** → select `manifest.xml`
+**3. Trust the certificate**
+
+Open `https://localhost:3000` in Safari or Chrome and accept the security warning. One-time step.
+
+**4. Register the add-in**
+```bash
+npm run register
+```
+
+Registers `manifest.xml` with Word's add-in system. Only needed once per machine. After this, open Word and Resume Guard will be available in any document you open.
+
+---
+
+### Subsequent runs
+
+```bash
+npm run dev  # Start the dev server, then open any document in Word
+```
+
+---
+
+### Alternative: open a specific document directly
+
+If you want to launch Word with a specific document and have registration handled automatically:
+
+```bash
+npm run sideload
+```
+
+You will be prompted:
+```
+Document path (leave blank to open a new document):
+```
+
+Enter the path to a `.docx` file, or press Enter to open a blank document.
+
+---
+
+### Teardown
+
+```bash
+npm run unregister  # Remove the add-in registration from Word
+```
+
+---
 
 ### Other Commands
 
@@ -104,11 +159,10 @@ npm run lint       # ESLint
 npm run typecheck  # Type check without emitting
 ```
 
-### In Word
+### Using the Add-in
 
-1. Open any resume document
-2. Resume Guard will prompt to scan on open — click **Scan now**
-3. Issues appear grouped by severity in the sidebar
-4. Click an issue to see details; use the action menu (`⋯`) to apply a fix or permanently ignore it
-5. Enable **Live Scan** in Settings to re-scan automatically as you edit
-6. Manage your custom skill dictionary and ignored rules in the **Settings** panel
+1. Resume Guard prompts to scan on open — click **Scan now**
+2. Issues appear grouped by severity in the sidebar
+3. Click an issue to see details; use the action menu (`⋯`) to apply a fix or permanently ignore it
+4. Enable **Live Scan** in Settings to re-scan automatically as you edit
+5. Manage your custom skill dictionary and ignored rules in the **Settings** panel
