@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import TopBar from './TopBar';
-import SummaryRow from './SummaryRow';
 import TabBar from './TabBar';
 import IssueList from './IssueList';
 import { SettingsPanel } from './Settings/SettingsPanel';
@@ -16,7 +15,7 @@ export default function Sidebar({ onRescan, scanning }: SidebarProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('all');
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden relative bg-white dark:bg-[#1c1c1e]">
+    <div className="flex flex-col flex-1 overflow-hidden relative bg-white dark:bg-zinc-900">
       <TopBar
         onRescan={onRescan}
         scanning={scanning}
@@ -27,7 +26,6 @@ export default function Sidebar({ onRescan, scanning }: SidebarProps) {
         <SettingsPanel />
       ) : (
         <>
-          <SummaryRow />
           <TabBar activeTab={activeTab} onChange={setActiveTab} />
           <IssueList filterType={activeTab === 'all' ? null : activeTab} />
         </>
