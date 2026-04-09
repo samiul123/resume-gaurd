@@ -20,50 +20,30 @@ export default function IssueList({ filterType }: IssueListProps) {
 
   if (visible.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-2 bg-gray-50 dark:bg-[#1c1c1e]">
-        <CheckCircle size={28} className="text-green-400" />
-        <span className="text-sm font-medium text-gray-600 dark:text-white">All clear</span>
-        <span className="text-xs text-gray-400 dark:text-[#98989d]">No issues found</span>
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 bg-white dark:bg-zinc-900">
+        <div className="w-[42px] h-[42px] rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-900/40 flex items-center justify-center">
+          <CheckCircle size={20} className="text-emerald-600 dark:text-emerald-400" />
+        </div>
+        <span className="text-[11px] font-semibold text-zinc-900 dark:text-white">All clear</span>
+        <span className="text-[9px] text-zinc-400 dark:text-zinc-600">No issues found in this document</span>
       </div>
     );
   }
 
-  const errors = visible.filter(i => i.severity === 'error');
-  const warnings = visible.filter(i => i.severity === 'warning');
-  const infos = visible.filter(i => i.severity === 'info');
+  // Sort: errors first, then warnings, then info
+  const sorted = [
+    ...visible.filter(i => i.severity === 'error'),
+    ...visible.filter(i => i.severity === 'warning'),
+    ...visible.filter(i => i.severity === 'info'),
+  ];
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#1c1c1e]">
-      {errors.length > 0 && (
-        <section>
-          <div className="px-3 pt-3 pb-1">
-            <span className="text-[10px] font-bold tracking-widest text-red-500 dark:text-[#ff453a] uppercase">Errors</span>
-          </div>
-          <div className="px-3">
-            {errors.map(issue => <IssueCard key={issue.id} issue={issue} />)}
-          </div>
-        </section>
-      )}
-      {warnings.length > 0 && (
-        <section>
-          <div className="px-3 pt-3 pb-1">
-            <span className="text-[10px] font-bold tracking-widest text-amber-500 dark:text-[#ffd60a] uppercase">Warnings</span>
-          </div>
-          <div className="px-3">
-            {warnings.map(issue => <IssueCard key={issue.id} issue={issue} />)}
-          </div>
-        </section>
-      )}
-      {infos.length > 0 && (
-        <section>
-          <div className="px-3 pt-3 pb-1">
-            <span className="text-[10px] font-bold tracking-widest text-blue-500 dark:text-[#0a84ff] uppercase">Info</span>
-          </div>
-          <div className="px-3">
-            {infos.map(issue => <IssueCard key={issue.id} issue={issue} />)}
-          </div>
-        </section>
-      )}
+    <div className="flex-1 overflow-y-auto bg-white dark:bg-zinc-900">
+      <div className="flex flex-col gap-5 px-3 py-3">
+        {sorted.map(issue => (
+          <IssueCard key={issue.id} issue={issue} />
+        ))}
+      </div>
       <div className="h-3" />
     </div>
   );
