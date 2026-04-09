@@ -13,6 +13,7 @@
     "sideload": "node scripts/sideload.mjs"
   },
   "dependencies": {
+    "@fontsource/geist": "^5.2.8",
     "chrono-node": "^2.7.0",
     "compromise": "^14.15.0",
     "lucide-react": "^1.7.0",
