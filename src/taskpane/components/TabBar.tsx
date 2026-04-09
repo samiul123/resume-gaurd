@@ -32,7 +32,7 @@ export default function TabBar({ activeTab, onChange }: TabBarProps) {
   }
 
   return (
-    <div className="flex border-b border-gray-100 dark:border-[#3a3a3c] overflow-x-auto scrollbar-hide shrink-0 bg-white dark:bg-[#2c2c2e] px-1">
+    <div className="flex border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto scrollbar-hide shrink-0 bg-white dark:bg-zinc-900">
       {TABS.map(tab => {
         const n = count(tab.id);
         const active = activeTab === tab.id;
@@ -40,15 +40,21 @@ export default function TabBar({ activeTab, onChange }: TabBarProps) {
           <button
             key={tab.id}
             onClick={() => onChange(tab.id)}
-            className={`flex items-center gap-1 px-2.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+            className={`flex items-center gap-1 px-2.5 py-[7px] text-[9px] whitespace-nowrap shrink-0 border-b-2 transition-colors ${
               active
-                ? 'border-blue-500 text-blue-600 dark:text-blue-400 font-semibold'
-                : 'border-transparent text-gray-400 dark:text-[#98989d] hover:text-gray-600 dark:hover:text-white'
+                ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 font-bold'
+                : 'border-transparent text-zinc-400 dark:text-zinc-600 hover:text-zinc-600 dark:hover:text-zinc-400'
             }`}
           >
             {tab.label}
             {n > 0 && (
-              <span className={`text-[10px] font-medium ${active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-[#636366]'}`}>
+              <span
+                className={`text-[9px] font-medium ${
+                  active
+                    ? 'text-emerald-600'
+                    : 'text-zinc-300 dark:text-zinc-700'
+                }`}
+              >
                 {n}
               </span>
             )}
