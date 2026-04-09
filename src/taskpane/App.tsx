@@ -23,6 +23,7 @@ export default function App() {
     [settings, setIssues]
   );
 
+  // Keep a stable ref so the watcher callback never goes stale
   const handleScanRef = useRef(handleScan);
   handleScanRef.current = handleScan;
 
@@ -39,6 +40,7 @@ export default function App() {
     const apply = (dark: boolean) =>
       document.documentElement.classList.toggle('dark', dark);
 
+    // Guard against undefined (pre-existing localStorage without theme key)
     if (settings.theme === 'dark') {
       apply(true);
       return;
