@@ -450,8 +450,14 @@ function checkFontFamilyConsistency(doc: ParsedDocument): Issue[] {
       }
     }
 
-    // ── B. Within-paragraph: all paragraphs (fontName null = mixed families) ──
-    for (const p of doc.paragraphs.filter(p => p.text.trim().length > 0 && p.fontName === null)) {
+    // ── B. Within-paragraph: paragraphs with null fontName contain mixed font
+    // families. Paragraphs that contain hyperlinks are excluded because Word's
+    // Hyperlink character style triggers the null signal even though it does not
+    // change the visible font — flagging those would be a false positive the user
+    // cannot fix without stripping hyperlink formatting.
+    for (const p of doc.paragraphs.filter(
+      p => p.text.trim().length > 0 && p.fontName === null && p.hyperlinks.length === 0,
+    )) {
       issues.push({
         id: issueId('format', 'warning', 'font-family-mixed', p.text),
         type: 'format',
@@ -519,8 +525,10 @@ function checkBodyFontSizeConsistency(doc: ParsedDocument): Issue[] {
     }
   }
 
-  // ── B. Within-paragraph mixed sizes (fontSize null = mixed) ──────────
-  for (const p of bodyParas.filter(p => p.fontSize === null)) {
+  // ── B. Within-paragraph mixed sizes — same exclusion as font-family sub-check B:
+  // skip paragraphs with hyperlinks because Word's Hyperlink character style
+  // triggers a null font.size signal even when no actual size change exists.
+  for (const p of bodyParas.filter(p => p.fontSize === null && p.hyperlinks.length === 0)) {
     issues.push({
       id: issueId('format', 'warning', 'font-size-mixed', p.text),
       type: 'format',

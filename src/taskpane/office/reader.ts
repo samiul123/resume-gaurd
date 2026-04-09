@@ -50,7 +50,7 @@ export async function readDocument(): Promise<ParsedDocument> {
       isUnderline: p.font.underline !== 'None' && p.font.underline !== null,
       isAllCaps: p.font.allCaps ?? false,
       fontSize: p.font.size ?? null,
-      fontName: p.font.name ?? null,
+      fontName: p.font.name || null,
       alignment: p.alignment,
       leftIndent: p.leftIndent ?? 0,
       styleName: p.style,
