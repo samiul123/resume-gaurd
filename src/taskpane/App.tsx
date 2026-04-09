@@ -58,8 +58,14 @@ export default function App() {
     return () => mq.removeEventListener('change', handler);
   }, [settings.theme]);
 
+  const zoomMap = { small: 0.85, medium: 1, large: 1.15 };
+  const zoom = zoomMap[settings.fontSize ?? 'medium'];
+
   return (
-    <div className="h-screen flex flex-col bg-white dark:bg-zinc-900 text-sm">
+    <div
+      className="h-screen flex flex-col bg-white dark:bg-zinc-900 text-sm"
+      style={{ zoom }}
+    >
       {appState === 'scan-prompt' && (
         <ScanModal
           onScan={() => handleScan()}

@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS: Settings = {
   linkValidationEnabled: true,
   showPassedChecks: false,
   theme: 'system',
+  fontSize: 'medium',
 };
 
 interface SettingsState {

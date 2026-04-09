@@ -32,6 +32,7 @@ export interface Settings {
   linkValidationEnabled: boolean;
   showPassedChecks: boolean;
   theme: 'system' | 'dark' | 'light';
+  fontSize: 'small' | 'medium' | 'large';
 }
 
 export type SectionType =

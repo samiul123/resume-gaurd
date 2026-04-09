@@ -31,20 +31,17 @@ export default function TopBar({
     <div className="shrink-0">
       {/* Main header row */}
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-zinc-200 dark:border-zinc-800">
-        {/* Left: name + status */}
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-[11px] font-bold text-zinc-900 dark:text-white tracking-tight truncate">
-            Resume Guard
-          </span>
+        {/* Left: status */}
+        <div className="flex items-center min-w-0">
           {scanning ? (
             <span className="text-[9px] font-medium text-zinc-400 dark:text-zinc-500">
               Scanning…
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[9px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className={`flex items-center gap-1 text-[9px] font-medium ${liveScanEnabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'}`}>
               <span
                 className={`w-[5px] h-[5px] rounded-full shrink-0 ${
-                  liveScanEnabled ? 'bg-emerald-500' : 'bg-zinc-400'
+                  liveScanEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'
                 }`}
               />
               {liveScanEnabled ? 'Watching' : 'Paused'}
