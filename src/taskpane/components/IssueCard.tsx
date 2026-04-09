@@ -140,7 +140,7 @@ export default function IssueCard({ issue }: IssueCardProps) {
               {issue.title}
             </div>
             {issue.description && (
-              <div className="text-zinc-500 text-[9px] mt-0.5 leading-snug">
+              <div className="text-zinc-500 dark:text-zinc-400 text-[9px] mt-0.5 leading-snug">
                 {issue.description}
               </div>
             )}
