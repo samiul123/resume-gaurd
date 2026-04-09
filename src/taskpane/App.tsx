@@ -23,7 +23,6 @@ export default function App() {
     [settings, setIssues]
   );
 
-  // Keep a stable ref so the watcher callback never goes stale
   const handleScanRef = useRef(handleScan);
   handleScanRef.current = handleScan;
 
@@ -35,16 +34,30 @@ export default function App() {
     }
   }, [settings.liveScanEnabled]);
 
+  // Respect stored theme preference, fall back to system
   useEffect(() => {
+    const apply = (dark: boolean) =>
+      document.documentElement.classList.toggle('dark', dark);
+
+    if (settings.theme === 'dark') {
+      apply(true);
+      return;
+    }
+    if (settings.theme === 'light') {
+      apply(false);
+      return;
+    }
+
+    // 'system'
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = (dark: boolean) => document.documentElement.classList.toggle('dark', dark);
     apply(mq.matches);
-    mq.addEventListener('change', e => apply(e.matches));
-    return () => mq.removeEventListener('change', e => apply(e.matches));
-  }, []);
+    const handler = (e: MediaQueryListEvent) => apply(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, [settings.theme]);
 
   return (
-    <div className="h-screen flex flex-col bg-white dark:bg-[#1c1c1e] text-sm font-sans">
+    <div className="h-screen flex flex-col bg-white dark:bg-zinc-900 text-sm">
       {appState === 'scan-prompt' && (
         <ScanModal
           onScan={() => handleScan()}

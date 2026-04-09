@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS: Settings = {
   officialSpellingsEnabled: true,
   linkValidationEnabled: true,
   showPassedChecks: false,
+  theme: 'system',
 };
 
 interface SettingsState {

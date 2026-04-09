@@ -31,6 +31,7 @@ export interface Settings {
   officialSpellingsEnabled: boolean;
   linkValidationEnabled: boolean;
   showPassedChecks: boolean;
+  theme: 'system' | 'dark' | 'light';
 }
 
 export type SectionType =
