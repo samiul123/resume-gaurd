@@ -11,16 +11,16 @@ import {
 } from '../office/writer';
 import type { Issue } from '../types';
 
-const SEVERITY_DOT: Record<Issue['severity'], string> = {
-  error: 'bg-red-500 dark:bg-[#ff453a]',
-  warning: 'bg-amber-400 dark:bg-[#ffd60a]',
-  info: 'bg-blue-500 dark:bg-[#0a84ff]',
+const SEVERITY_BORDER: Record<Issue['severity'], string> = {
+  error: 'border-l-red-500 dark:border-l-red-400',
+  warning: 'border-l-amber-500 dark:border-l-amber-400',
+  info: 'border-l-blue-500 dark:border-l-blue-400',
 };
 
-const SEVERITY_BORDER: Record<Issue['severity'], string> = {
-  error: 'border-l-red-500 dark:border-l-[#ff453a]',
-  warning: 'border-l-amber-400 dark:border-l-[#ffd60a]',
-  info: 'border-l-blue-500 dark:border-l-[#0a84ff]',
+const HIGHLIGHTED_BG: Record<Issue['severity'], string> = {
+  error: 'bg-red-50 dark:bg-red-950/40',
+  warning: 'bg-amber-50 dark:bg-amber-950/40',
+  info: 'bg-blue-50 dark:bg-blue-950/40',
 };
 
 interface IssueCardProps {
@@ -124,20 +124,27 @@ export default function IssueCard({ issue }: IssueCardProps) {
     setMenuOpen(false);
   }
 
+  const cardBg = highlighted ? HIGHLIGHTED_BG[issue.severity] : 'bg-zinc-100 dark:bg-zinc-800';
+
   return (
-    <div className={`border-l-[3px] rounded-r-lg p-3 mb-2 relative bg-white dark:bg-[#2c2c2e] shadow-sm ${SEVERITY_BORDER[issue.severity]}`}>
-      <div className="flex justify-between items-start gap-2">
+    <div
+      className={`border-l-2 rounded-r-md relative ${SEVERITY_BORDER[issue.severity]} ${cardBg}`}
+    >
+      <div className="flex justify-between items-start gap-2 p-2.5">
         <div
           className={`flex items-start gap-2 flex-1 min-w-0 ${issue.searchText ? 'cursor-pointer' : ''}`}
           onClick={handleCardClick}
         >
-          <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${SEVERITY_DOT[issue.severity]}`} />
           <div className="min-w-0">
-            <div className="font-semibold text-gray-800 dark:text-white text-xs leading-snug">{issue.title}</div>
+            <div className="font-semibold text-zinc-900 dark:text-white text-[10px] leading-snug">
+              {issue.title}
+            </div>
             {issue.description && (
-              <div className="text-gray-500 dark:text-[#98989d] text-xs mt-0.5 leading-snug">{issue.description}</div>
+              <div className="text-zinc-500 text-[9px] mt-0.5 leading-snug">
+                {issue.description}
+              </div>
             )}
-            <div className="text-gray-400 dark:text-[#636366] text-[10px] mt-1 italic">
+            <div className="text-zinc-400 dark:text-zinc-600 text-[8px] mt-1 italic">
               {locationQueue[currentIndex] ?? issue.location}
             </div>
           </div>
@@ -145,38 +152,40 @@ export default function IssueCard({ issue }: IssueCardProps) {
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             onClick={handleDismiss}
-            className="p-1 rounded-md text-gray-300 dark:text-[#636366] hover:text-gray-500 dark:hover:text-[#98989d] hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+            className="w-[18px] h-[18px] flex items-center justify-center rounded text-zinc-300 dark:text-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors"
             aria-label="Dismiss"
           >
-            <X size={12} />
+            <X size={11} />
           </button>
           <button
             onClick={() => setMenuOpen(o => !o)}
-            className="p-1 rounded-md text-gray-300 dark:text-[#636366] hover:text-gray-500 dark:hover:text-[#98989d] hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+            className="w-[18px] h-[18px] flex items-center justify-center rounded text-zinc-300 dark:text-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors"
             aria-label="More options"
           >
-            <MoreHorizontal size={12} />
+            <MoreHorizontal size={11} />
           </button>
         </div>
       </div>
 
       {highlighted && canNavigate && total > 0 && (
-        <div className="flex items-center gap-1 mt-2 pt-2 border-t border-gray-100 dark:border-[#3a3a3c]">
+        <div className="flex items-center gap-1 mx-2.5 mb-2.5 pt-[7px] border-t border-zinc-200 dark:border-zinc-700">
           <div className="flex items-center gap-0.5">
             <button
               onClick={handlePrev}
-              className="p-0.5 rounded text-gray-400 dark:text-[#98989d] hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+              className="w-[18px] h-[18px] flex items-center justify-center rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
               aria-label="Previous"
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={13} />
             </button>
-            <span className="text-xs text-gray-400 dark:text-[#98989d] font-medium tabular-nums">{currentIndex + 1}/{total}</span>
+            <span className="text-[9px] text-zinc-400 dark:text-zinc-500 font-medium tabular-nums px-1">
+              {currentIndex + 1}/{total}
+            </span>
             <button
               onClick={handleNext}
-              className="p-0.5 rounded text-gray-400 dark:text-[#98989d] hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#3a3a3c] transition-colors"
+              className="w-[18px] h-[18px] flex items-center justify-center rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
               aria-label="Next"
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={13} />
             </button>
           </div>
           {canFix && (
@@ -184,14 +193,14 @@ export default function IssueCard({ issue }: IssueCardProps) {
               <button
                 onClick={handleFixOne}
                 disabled={fixing}
-                className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium"
+                className="text-[9px] font-semibold bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700 disabled:opacity-50 transition-colors"
               >
                 Fix
               </button>
               <button
                 onClick={handleFixAll}
                 disabled={fixing}
-                className="text-xs bg-gray-700 dark:bg-[#3a3a3c] text-white px-2 py-0.5 rounded-md hover:bg-gray-800 dark:hover:bg-[#48484a] disabled:opacity-50 transition-colors font-medium"
+                className="text-[9px] font-semibold bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400 px-2.5 py-1 rounded hover:bg-zinc-300 dark:hover:bg-zinc-600 disabled:opacity-50 transition-colors"
               >
                 Fix all
               </button>
@@ -201,10 +210,10 @@ export default function IssueCard({ issue }: IssueCardProps) {
       )}
 
       {menuOpen && (
-        <div className="absolute right-2 top-8 bg-white dark:bg-[#3a3a3c] border border-gray-100 dark:border-[#48484a] rounded-lg shadow-lg z-10 py-1 min-w-max">
+        <div className="absolute right-2 top-8 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-xl z-10 py-1 min-w-max">
           <button
             onClick={handleAlwaysIgnore}
-            className="block w-full text-left px-3 py-1.5 text-xs text-gray-600 dark:text-[#98989d] hover:bg-gray-50 dark:hover:bg-[#48484a] transition-colors"
+            className="block w-full text-left px-3 py-1.5 text-[10px] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
           >
             Always ignore this
           </button>
