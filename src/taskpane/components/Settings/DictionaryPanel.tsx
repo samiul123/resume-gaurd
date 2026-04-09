@@ -47,7 +47,7 @@ export default function DictionaryPanel() {
       </div>
 
       {entries.length === 0 ? (
-        <p className="text-[9px] text-zinc-400 dark:text-zinc-600 text-center py-4">
+        <p className="text-[9px] text-zinc-400 dark:text-zinc-600 text-center py-4 px-3">
           No custom entries yet.
         </p>
       ) : (
