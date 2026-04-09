@@ -27,7 +27,7 @@ const MAX_NGRAM = 3;
  *  hits the dict. Returns raw phrases ("Spring Boot", "React") for the forms set. */
 function extractMatches(text: string, dict: Map<string, string>): string[] {
   const tokens: string[] = [];
-  const chunks = text.split(/[,;|•()\[\]{}/]+/).map(c => c.trim()).filter(Boolean);
+  const chunks = text.split(/[,;|•()[\]{}/]+/).map(c => c.trim()).filter(Boolean);
   for (const chunk of chunks) {
     const words = chunk.split(/\s+/).map(w => w.replace(/[.!?]+$/, '')).filter(w => w.length > 1);
     let i = 0;
@@ -167,7 +167,7 @@ export function checkSkills(
         .map(t => t.text)
     );
 
-    const chunks = para.text.split(/[,;|•()\[\]{}/]+/).map(c => c.trim()).filter(Boolean);
+    const chunks = para.text.split(/[,;|•()[\]{}/]+/).map(c => c.trim()).filter(Boolean);
     for (const chunk of chunks) {
       const words = chunk.split(/\s+/).map(w => w.replace(/[.!?]+$/, '')).filter(w => w.length > 1);
       let i = 0;

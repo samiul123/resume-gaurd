@@ -9,7 +9,7 @@ interface DateRange {
 }
 
 const PRESENT_RE = /\b(?:present|current|now)\b/i;
-const RANGE_RE = /(.+?)\s*[–—\-]\s*(.+)/;
+const RANGE_RE = /(.+?)\s*[–—-]\s*(.+)/;
 
 function extractRanges(section: ParsedSection): DateRange[] {
   const ranges: DateRange[] = [];
