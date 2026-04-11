@@ -6,7 +6,7 @@ import { useSettingsStore } from './store/useSettingsStore';
 import { startWatcher, stopWatcher } from './office/watcher';
 import { runScan } from './engine';
 
-type AppState = 'scan-prompt' | 'scanning' | 'done';
+type AppState = 'scan-prompt' | 'scanning' | 'done' | 'dismissed';
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>('scan-prompt');
@@ -18,7 +18,7 @@ export default function App() {
       if (showLoading) setAppState('scanning');
       const issues = await runScan(settings);
       setIssues(issues);
-      setAppState('done');
+      if (showLoading) setAppState('done');
     },
     [settings, setIssues]
   );
@@ -28,12 +28,13 @@ export default function App() {
   handleScanRef.current = handleScan;
 
   useEffect(() => {
-    if (settings.liveScanEnabled) {
+    if (settings.liveScanEnabled && appState === 'done') {
       startWatcher(() => handleScanRef.current(false));
     } else {
       stopWatcher();
     }
-  }, [settings.liveScanEnabled]);
+  }, [settings.liveScanEnabled, appState]);
+
 
   // Respect stored theme preference, fall back to system
   useEffect(() => {
@@ -69,7 +70,7 @@ export default function App() {
       {appState === 'scan-prompt' && (
         <ScanModal
           onScan={() => handleScan()}
-          onDismiss={() => setAppState('done')}
+          onDismiss={() => setAppState('dismissed')}
         />
       )}
       <Sidebar onRescan={() => handleScan()} scanning={appState === 'scanning'} />
