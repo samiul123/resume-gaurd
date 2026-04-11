@@ -1,0 +1,12 @@
+{"type":"server-started","port":53032,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:53032","screen_dir":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content","state_dir":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/state"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/aesthetic-direction.html"}
+{"source":"user-event","type":"click","text":"RESUME GUARD\n          ● Watching\n        \n        \n          3Errors\n          5Warnings\n          2Info\n        \n        \n          \"JavaScript\" spelled 3 ways\n          Skills · Section 2\n        \n        \n          Timeline gap: Jan–Mar 2023\n          Timeline · Experience\n        \n      \n    \n    \n      B — Dark Studio\n      Near-black base, bright severity colors that pop against dark backgrounds. High contrast, focused, developer-tool aesthetic.","choice":"b","id":null,"timestamp":1775712495664}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/accent-color.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/corner-radius.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/density.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/waiting-1.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/approaches.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/full-design.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/typography.html"}
+{"type":"screen-added","file":"/Users/samiulmushfik/Projects/resume-guard/.superpowers/brainstorm/51190-1775712409/content/waiting-2.html"}
+{"type":"server-stopped","reason":"idle timeout"}

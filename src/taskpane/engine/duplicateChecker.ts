@@ -14,7 +14,7 @@ export function checkDuplicates(doc: ParsedDocument, ignoreRules: IgnoreRule[]):
     .flatMap(s =>
       s.paragraphs
         .filter(p => p.text.length >= MIN_CHARS)
-        .map(p => ({ text: p.text, section: s.title }))
+        .map(p => ({ text: p.text, section: s.title, index: p.index }))
     );
 
   for (let i = 0; i < bullets.length; i++) {
@@ -30,6 +30,7 @@ export function checkDuplicates(doc: ParsedDocument, ignoreRules: IgnoreRule[]):
           title: 'Exact duplicate bullet',
           description: `${preview(bullets[i].text)} appears more than once.`,
           location: `${bullets[i].section} / ${bullets[j].section}`,
+          paragraphIndex: bullets[i].index,
         });
       } else if (sim >= NEAR_THRESHOLD) {
         issues.push({
@@ -39,6 +40,7 @@ export function checkDuplicates(doc: ParsedDocument, ignoreRules: IgnoreRule[]):
           title: 'Near-duplicate bullet',
           description: `${Math.round(sim * 100)}% similar — consider consolidating.`,
           location: `${bullets[i].section} / ${bullets[j].section}`,
+          paragraphIndex: bullets[i].index,
         });
       }
     }

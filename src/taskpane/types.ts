@@ -8,6 +8,8 @@ export interface Issue {
   locations?: string[];
   searchText?: string;
   replacement?: string;
+  paragraphIndex?: number;   // 0-based paragraph index for click-to-navigate (format, duplicate, length, link, timeline)
+  paragraphIndex2?: number;  // second paragraph for timeline overlap cycling
   fix?: () => Promise<void>;
 }
 

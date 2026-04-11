@@ -1,0 +1,93 @@
+<h2>What aesthetic direction feels right?</h2>
+<p class="subtitle">This is a 320px task pane sidebar inside Microsoft Word. Pick the vibe that fits best.</p>
+
+<div class="cards">
+
+  <!-- Option A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f8f8;padding:14px;font-family:'Inter',system-ui,sans-serif;">
+      <div style="background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:11px;font-weight:600;color:#111;letter-spacing:.3px;">RESUME GUARD</span>
+          <span style="font-size:9px;background:#f0fdf4;color:#16a34a;padding:2px 6px;border-radius:20px;font-weight:600;">● Watching</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div style="text-align:center;padding:8px 4px;border:1px solid #fee2e2;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#ef4444;">3</div><div style="font-size:9px;color:#444;margin-top:2px;">Errors</div></div>
+          <div style="text-align:center;padding:8px 4px;border:1px solid #fef3c7;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#f59e0b;">5</div><div style="font-size:9px;color:#444;margin-top:2px;">Warnings</div></div>
+          <div style="text-align:center;padding:8px 4px;border:1px solid #dbeafe;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#3b82f6;">2</div><div style="font-size:9px;color:#444;margin-top:2px;">Info</div></div>
+        </div>
+        <div style="border-left:3px solid #ef4444;padding:7px 8px;background:#fff5f5;border-radius:0 6px 6px 0;margin-bottom:5px;">
+          <div style="font-size:10px;font-weight:600;color:#111;">"JavaScript" spelled 3 ways</div>
+          <div style="font-size:9px;color:#888;margin-top:2px;">Skills · Section 2</div>
+        </div>
+        <div style="border-left:3px solid #f59e0b;padding:7px 8px;background:#fffbeb;border-radius:0 6px 6px 0;">
+          <div style="font-size:10px;font-weight:600;color:#111;">Timeline gap: Jan–Mar 2023</div>
+          <div style="font-size:9px;color:#888;margin-top:2px;">Timeline · Experience</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Clinical White</h3>
+      <p>Pure white base, colored borders per severity, subtle tinted backgrounds. Crisp, professional, minimal visual noise.</p>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0f0f11;padding:14px;font-family:'Inter',system-ui,sans-serif;">
+      <div style="background:#18181b;border-radius:10px;padding:12px;border:1px solid #27272a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:11px;font-weight:600;color:#fff;letter-spacing:.3px;">RESUME GUARD</span>
+          <span style="font-size:9px;background:rgba(74,222,128,0.12);color:#4ade80;padding:2px 6px;border-radius:20px;font-weight:600;">● Watching</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div style="text-align:center;padding:8px 4px;background:#27272a;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#f87171;">3</div><div style="font-size:9px;color:#a1a1aa;margin-top:2px;">Errors</div></div>
+          <div style="text-align:center;padding:8px 4px;background:#27272a;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#fbbf24;">5</div><div style="font-size:9px;color:#a1a1aa;margin-top:2px;">Warnings</div></div>
+          <div style="text-align:center;padding:8px 4px;background:#27272a;border-radius:8px;"><div style="font-size:16px;font-weight:700;color:#60a5fa;">2</div><div style="font-size:9px;color:#a1a1aa;margin-top:2px;">Info</div></div>
+        </div>
+        <div style="border-left:3px solid #f87171;padding:7px 8px;background:#27272a;border-radius:0 6px 6px 0;margin-bottom:5px;">
+          <div style="font-size:10px;font-weight:600;color:#fff;">"JavaScript" spelled 3 ways</div>
+          <div style="font-size:9px;color:#71717a;margin-top:2px;">Skills · Section 2</div>
+        </div>
+        <div style="border-left:3px solid #fbbf24;padding:7px 8px;background:#27272a;border-radius:0 6px 6px 0;">
+          <div style="font-size:10px;font-weight:600;color:#fff;">Timeline gap: Jan–Mar 2023</div>
+          <div style="font-size:9px;color:#71717a;margin-top:2px;">Timeline · Experience</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Dark Studio</h3>
+      <p>Near-black base, bright severity colors that pop against dark backgrounds. High contrast, focused, developer-tool aesthetic.</p>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#faf9f7;padding:14px;font-family:'Inter',system-ui,sans-serif;">
+      <div style="background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:1px solid #ede9e3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:11px;font-weight:700;color:#1a1a1a;letter-spacing:.5px;">Resume Guard</span>
+          <span style="font-size:9px;background:#f0fef4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:600;border:1px solid #bbf7d0;">Watching</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div style="text-align:center;padding:8px 4px;background:#faf9f7;border-radius:6px;border:1px solid #ede9e3;"><div style="font-size:16px;font-weight:700;color:#dc2626;">3</div><div style="font-size:9px;color:#6b7280;margin-top:2px;">Errors</div></div>
+          <div style="text-align:center;padding:8px 4px;background:#faf9f7;border-radius:6px;border:1px solid #ede9e3;"><div style="font-size:16px;font-weight:700;color:#d97706;">5</div><div style="font-size:9px;color:#6b7280;margin-top:2px;">Warnings</div></div>
+          <div style="text-align:center;padding:8px 4px;background:#faf9f7;border-radius:6px;border:1px solid #ede9e3;"><div style="font-size:16px;font-weight:700;color:#2563eb;">2</div><div style="font-size:9px;color:#6b7280;margin-top:2px;">Info</div></div>
+        </div>
+        <div style="border-left:2px solid #dc2626;padding:7px 8px;border-radius:0 5px 5px 0;background:#faf9f7;margin-bottom:5px;">
+          <div style="font-size:10px;font-weight:600;color:#1a1a1a;">"JavaScript" spelled 3 ways</div>
+          <div style="font-size:9px;color:#9ca3af;margin-top:2px;">Skills · Section 2</div>
+        </div>
+        <div style="border-left:2px solid #d97706;padding:7px 8px;border-radius:0 5px 5px 0;background:#faf9f7;">
+          <div style="font-size:10px;font-weight:600;color:#1a1a1a;">Timeline gap: Jan–Mar 2023</div>
+          <div style="font-size:9px;color:#9ca3af;margin-top:2px;">Timeline · Experience</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Warm Editorial</h3>
+      <p>Warm off-white base, subtle borders, restrained palette. Feels like a document tool — calm, professional, not tech-flashy.</p>
+    </div>
+  </div>
+
+</div>

@@ -107,6 +107,44 @@ export async function replaceText(searchText: string, replacement: string): Prom
   });
 }
 
+/** Selects (and scrolls to) a paragraph by its 0-based index in the document body. */
+export async function selectParagraph(index: number): Promise<void> {
+  await Word.run(async context => {
+    const paragraphs = context.document.body.paragraphs;
+    paragraphs.load('items');
+    await context.sync();
+    if (index >= 0 && index < paragraphs.items.length) {
+      paragraphs.items[index].select();
+      await context.sync();
+    }
+  });
+}
+
+/**
+ * Searches for a URL string using non-word-boundary matching so special chars
+ * (dots, slashes) in URLs are found. Returns count of highlighted occurrences —
+ * 0 means the URL is a hidden hyperlink (not visible as text) and the caller
+ * should fall back to selectParagraph.
+ */
+export async function highlightUrl(url: string): Promise<number> {
+  return Word.run(async context => {
+    const results = context.document.body.search(url, { matchCase: false, matchWholeWord: false });
+    results.load('items');
+    await context.sync();
+    for (const r of results.items) r.highlight();
+    await context.sync();
+    return results.items.length;
+  });
+}
+
+/** Collapses the current selection to remove the visual selection indicator. */
+export async function clearSelection(): Promise<void> {
+  await Word.run(async context => {
+    context.document.getSelection().select('Start');
+    await context.sync();
+  });
+}
+
 export async function deleteParagraphAt(index: number): Promise<void> {
   await Word.run(async context => {
     const paragraphs = context.document.body.paragraphs;

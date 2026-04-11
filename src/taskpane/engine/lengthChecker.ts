@@ -36,6 +36,7 @@ export function checkLength(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Iss
           title: 'Bullet too long',
           description: `${wc} words — aim for under ${HARD_CAP}.`,
           location: section.title,
+          paragraphIndex: bullets[i].index,
         });
       } else if (shortRatio >= CONSISTENCY_RATIO && wc > CONSISTENCY_WARN) {
         issues.push({
@@ -45,6 +46,7 @@ export function checkLength(doc: ParsedDocument, ignoreRules: IgnoreRule[]): Iss
           title: 'Bullet length inconsistency',
           description: `${wc} words — most bullets here are ≤${MODAL_CUTOFF} words.`,
           location: section.title,
+          paragraphIndex: bullets[i].index,
         });
       }
     }

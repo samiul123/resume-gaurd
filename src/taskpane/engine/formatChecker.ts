@@ -127,6 +127,7 @@ function checkSectionTitleStyle(doc: ParsedDocument): Issue[] {
         title: 'Section title formatting inconsistency',
         description: `${preview(p.text)} differs in ${describeTitleDiff(ts, titleModal)}.`,
         location: p.text,
+        paragraphIndex: p.index,
       });
     }
   }
@@ -166,6 +167,7 @@ function checkDateFormat(doc: ParsedDocument): Issue[] {
           ? `${preview(p.text)} uses an abbreviated month — most dates use full month names.`
           : `${preview(p.text)} uses a full month name — most dates use abbreviated months.`,
       location: p.text.slice(0, 80),
+      paragraphIndex: p.index,
     });
   }
 
@@ -244,6 +246,7 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
               ? `${preview(text, 40)} uses a full state/province name — most locations use two-letter codes.`
               : `${preview(text, 40)} uses a two-letter code — most locations use full state/province names.`,
           location: para.text.slice(0, 80),
+          paragraphIndex: para.index,
         });
       }
     }
@@ -258,6 +261,7 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
       title: 'Location missing state',
       description: `${preview(l.text, 40)} is missing a state.`,
       location: l.para.text.slice(0, 80),
+      paragraphIndex: l.para.index,
     });
   }
 
@@ -272,6 +276,7 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
       title: 'Location missing country',
       description: `${preview(text, 40)} is missing a country name.`,
       location: para.text.slice(0, 80),
+      paragraphIndex: para.index,
     });
   }
 
@@ -311,6 +316,7 @@ async function checkLocationFormat(doc: ParsedDocument): Promise<Issue[]> {
           title: 'Inconsistent country name',
           description: `${preview(l.text, 40)} uses "${written}" — other entries use "${dominant}".`,
           location: l.para.text.slice(0, 80),
+          paragraphIndex: l.para.index,
         });
       }
     }
@@ -406,6 +412,7 @@ function checkPeriodConsistency(doc: ParsedDocument): Issue[] {
           ? `${preview(p.text)} is missing a period — most lines end with one.`
           : `${preview(p.text)} ends with a period — most lines don't.`,
       location: p.text.slice(0, 80),
+      paragraphIndex: p.index,
     });
   }
 
@@ -446,6 +453,7 @@ function checkFontFamilyConsistency(doc: ParsedDocument): Issue[] {
           title: 'Inconsistent font family',
           description: `${preview(p.text)} uses '${p.fontName}' — most text uses '${modalFont}'.`,
           location: p.text.slice(0, 80),
+          paragraphIndex: p.index,
         });
       }
     }
@@ -465,6 +473,7 @@ function checkFontFamilyConsistency(doc: ParsedDocument): Issue[] {
         title: 'Mixed font families in paragraph',
         description: `${preview(p.text)} contains text in more than one font family.`,
         location: p.text.slice(0, 80),
+        paragraphIndex: p.index,
       });
     }
   }
@@ -521,6 +530,7 @@ function checkBodyFontSizeConsistency(doc: ParsedDocument): Issue[] {
         title: 'Inconsistent font size',
         description: `${preview(p.text)} is ${p.fontSize}pt — most body text is ${modalSize}pt.`,
         location: p.text.slice(0, 80),
+        paragraphIndex: p.index,
       });
     }
   }
@@ -536,6 +546,7 @@ function checkBodyFontSizeConsistency(doc: ParsedDocument): Issue[] {
       title: 'Mixed font sizes in paragraph',
       description: `${preview(p.text)} contains characters at different sizes (expected ${modalSize}pt throughout).`,
       location: p.text.slice(0, 80),
+      paragraphIndex: p.index,
     });
   }
 
@@ -596,6 +607,7 @@ function checkBoldConsistency(doc: ParsedDocument): Issue[] {
         title: 'Unexpected bold text',
         description: `${preview(p.text)} is bold — bold should be reserved for the name, section titles, and role/project/university headers.`,
         location: p.text.slice(0, 80),
+        paragraphIndex: p.index,
       });
     } else if (p.isBold === null) {
       issues.push({
@@ -605,6 +617,7 @@ function checkBoldConsistency(doc: ParsedDocument): Issue[] {
         title: 'Unexpected bold text',
         description: `${preview(p.text)} contains bold characters — bold should only appear on structural lines.`,
         location: p.text.slice(0, 80),
+        paragraphIndex: p.index,
       });
     }
   }
@@ -631,6 +644,7 @@ function checkItalicConsistency(doc: ParsedDocument): Issue[] {
         title: 'Italic text detected',
         description: `${preview(p.text)} uses italic formatting — standard resumes avoid italic throughout.`,
         location: p.text.slice(0, 80),
+        paragraphIndex: p.index,
       });
     }
   }

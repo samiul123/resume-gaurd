@@ -34,6 +34,14 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
   const urls = [...new Set(doc.paragraphs.flatMap(p => p.hyperlinks))];
   if (urls.length === 0) return issues;
 
+  // Build URL → first paragraph index map for click-to-navigate
+  const paraForUrl = new Map<string, number>();
+  for (const para of doc.paragraphs) {
+    for (const url of para.hyperlinks) {
+      if (!paraForUrl.has(url)) paraForUrl.set(url, para.index);
+    }
+  }
+
   const results = await Promise.allSettled(urls.map(fetchUrl));
 
   for (let i = 0; i < results.length; i++) {
@@ -48,6 +56,8 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
         title: 'Broken link',
         description: `Could not reach ${url}: ${String(result.reason)}`,
         location: url,
+        searchText: url,
+        paragraphIndex: paraForUrl.get(url),
       });
     } else {
       const { status, finalUrl, isLoginWall } = result.value;
@@ -59,6 +69,8 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
           title: 'Login-required link',
           description: `${url} may require login to verify.`,
           location: url,
+          searchText: url,
+          paragraphIndex: paraForUrl.get(url),
         });
       } else if (status >= 400) {
         issues.push({
@@ -68,6 +80,8 @@ export async function checkLinks(doc: ParsedDocument, ignoreRules: IgnoreRule[])
           title: `Link returned HTTP ${status}`,
           description: finalUrl !== url ? `Redirected to: ${finalUrl}` : '',
           location: url,
+          searchText: url,
+          paragraphIndex: paraForUrl.get(url),
         });
       }
     }

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #09090b; font-family: system-ui, sans-serif; color: #fff; padding: 28px 24px; }
+  h1 { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #71717a; margin-bottom: 28px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+  .option {
+    border: 2px solid #27272a; border-radius: 10px; overflow: hidden; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .option:hover { border-color: #3f3f46; }
+  .option.selected { border-color: #059669; }
+
+  .option-label {
+    background: #27272a; padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .option-label h3 { font-size: 11px; font-weight: 700; color: #fff; }
+  .option-label span { font-size: 9px; color: #52525b; }
+
+  /* Sidebar shell reused across all */
+  .sidebar {
+    background: #18181b; padding: 0;
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid #27272a;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 2px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .stat { display: flex; align-items: baseline; gap: 2px; }
+  .stat .n { font-size: 13px; font-weight: 700; line-height: 1; }
+  .stat .l { font-size: 8px; color: #52525b; }
+  .icon-box {
+    width: 22px; height: 22px; border-radius: 5px; background: #27272a;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tabs { display: flex; border-bottom: 1px solid #27272a; }
+  .tab { padding: 7px 10px; font-size: 9px; color: #52525b; white-space: nowrap; }
+  .tab.active { color: #34d399; border-bottom: 2px solid #059669; margin-bottom: -1px; font-weight: 700; }
+  .issue-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .card {
+    border-left: 2px solid; padding: 9px 10px;
+    background: #27272a; border-radius: 0 6px 6px 0;
+  }
+  .card.e { border-color: #f87171; }
+  .card.w { border-color: #fbbf24; }
+  .card-title { font-size: 10px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .card-desc { font-size: 9px; color: #71717a; margin-top: 2px; line-height: 1.3; }
+  .card-loc { font-size: 8px; color: #52525b; margin-top: 3px; font-style: italic; }
+  .fix-row { display: flex; justify-content: flex-end; gap: 4px; margin-top: 7px; padding-top: 7px; border-top: 1px solid #3f3f46; }
+  .btn { font-size: 9px; font-weight: 600; padding: 3px 9px; border-radius: 4px; border: none; cursor: pointer; }
+  .btn.p { background: #059669; color: #fff; }
+  .btn.s { background: #3f3f46; color: #a1a1aa; }
+</style>
+</head>
+<body>
+
+<h1>Typography choices</h1>
+<p class="subtitle">Same layout, same palette — only the typeface changes. Click to select.</p>
+
+<div class="grid">
+
+  <!-- A: Inter -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="option-label">
+      <h3>A — Inter</h3>
+      <span>System standard · most common</span>
+    </div>
+    <div class="sidebar" style="font-family:'Inter',system-ui,sans-serif;">
+      <div class="header">
+        <div class="header-left">
+          <span style="font-size:11px;font-weight:700;color:#fff;letter-spacing:.2px;">Resume Guard</span>
+          <span style="font-size:9px;color:#34d399;font-weight:500;">● Watching</span>
+        </div>
+        <div class="header-right">
+          <div class="stat"><span class="n" style="color:#f87171;">3</span><span class="l">err</span></div>
+          <div class="stat"><span class="n" style="color:#fbbf24;">5</span><span class="l">warn</span></div>
+          <div class="stat"><span class="n" style="color:#34d399;">2</span><span class="l">info</span></div>
+          <div class="icon-box"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#71717a" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1"/></svg></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">All <span>10</span></div>
+        <div class="tab">Skills</div>
+        <div class="tab">Format</div>
+        <div class="tab">Timeline</div>
+      </div>
+      <div class="issue-list">
+        <div class="card e">
+          <div class="card-title">"JavaScript" spelled 3 ways</div>
+          <div class="card-desc">Found: "Javascript", "javascript"</div>
+          <div class="card-loc">Skills · Section 2</div>
+          <div class="fix-row"><button class="btn p">Fix</button><button class="btn s">Fix all</button></div>
+        </div>
+        <div class="card w">
+          <div class="card-title">Timeline gap: Jan – Mar 2023</div>
+          <div class="card-desc">3-month gap between roles</div>
+          <div class="card-loc">Experience · Section 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: Geist -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="option-label">
+      <h3>B — Geist</h3>
+      <span>Vercel's font · clean, geometric</span>
+    </div>
+    <div class="sidebar" style="font-family:'Geist',system-ui,sans-serif;">
+      <div class="header">
+        <div class="header-left">
+          <span style="font-size:11px;font-weight:700;color:#fff;letter-spacing:.2px;">Resume Guard</span>
+          <span style="font-size:9px;color:#34d399;font-weight:500;">● Watching</span>
+        </div>
+        <div class="header-right">
+          <div class="stat"><span class="n" style="color:#f87171;">3</span><span class="l">err</span></div>
+          <div class="stat"><span class="n" style="color:#fbbf24;">5</span><span class="l">warn</span></div>
+          <div class="stat"><span class="n" style="color:#34d399;">2</span><span class="l">info</span></div>
+          <div class="icon-box"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#71717a" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1"/></svg></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">All <span>10</span></div>
+        <div class="tab">Skills</div>
+        <div class="tab">Format</div>
+        <div class="tab">Timeline</div>
+      </div>
+      <div class="issue-list">
+        <div class="card e">
+          <div class="card-title">"JavaScript" spelled 3 ways</div>
+          <div class="card-desc">Found: "Javascript", "javascript"</div>
+          <div class="card-loc">Skills · Section 2</div>
+          <div class="fix-row"><button class="btn p">Fix</button><button class="btn s">Fix all</button></div>
+        </div>
+        <div class="card w">
+          <div class="card-title">Timeline gap: Jan – Mar 2023</div>
+          <div class="card-desc">3-month gap between roles</div>
+          <div class="card-loc">Experience · Section 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C: DM Sans -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="option-label">
+      <h3>C — DM Sans</h3>
+      <span>Softer, humanist · warmer feel</span>
+    </div>
+    <div class="sidebar" style="font-family:'DM Sans',system-ui,sans-serif;">
+      <div class="header">
+        <div class="header-left">
+          <span style="font-size:11px;font-weight:700;color:#fff;letter-spacing:.2px;">Resume Guard</span>
+          <span style="font-size:9px;color:#34d399;font-weight:500;">● Watching</span>
+        </div>
+        <div class="header-right">
+          <div class="stat"><span class="n" style="color:#f87171;">3</span><span class="l">err</span></div>
+          <div class="stat"><span class="n" style="color:#fbbf24;">5</span><span class="l">warn</span></div>
+          <div class="stat"><span class="n" style="color:#34d399;">2</span><span class="l">info</span></div>
+          <div class="icon-box"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#71717a" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1"/></svg></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">All <span>10</span></div>
+        <div class="tab">Skills</div>
+        <div class="tab">Format</div>
+        <div class="tab">Timeline</div>
+      </div>
+      <div class="issue-list">
+        <div class="card e">
+          <div class="card-title">"JavaScript" spelled 3 ways</div>
+          <div class="card-desc">Found: "Javascript", "javascript"</div>
+          <div class="card-loc">Skills · Section 2</div>
+          <div class="fix-row"><button class="btn p">Fix</button><button class="btn s">Fix all</button></div>
+        </div>
+        <div class="card w">
+          <div class="card-title">Timeline gap: Jan – Mar 2023</div>
+          <div class="card-desc">3-month gap between roles</div>
+          <div class="card-loc">Experience · Section 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D: IBM Plex Mono -->
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="option-label">
+      <h3>D — IBM Plex Mono</h3>
+      <span>Monospace · developer tool feel</span>
+    </div>
+    <div class="sidebar" style="font-family:'IBM Plex Mono',monospace;">
+      <div class="header">
+        <div class="header-left">
+          <span style="font-size:10px;font-weight:700;color:#fff;letter-spacing:.2px;">Resume Guard</span>
+          <span style="font-size:8px;color:#34d399;font-weight:500;">● Watching</span>
+        </div>
+        <div class="header-right">
+          <div class="stat"><span class="n" style="color:#f87171;font-size:12px;">3</span><span class="l">err</span></div>
+          <div class="stat"><span class="n" style="color:#fbbf24;font-size:12px;">5</span><span class="l">warn</span></div>
+          <div class="stat"><span class="n" style="color:#34d399;font-size:12px;">2</span><span class="l">info</span></div>
+          <div class="icon-box"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#71717a" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1"/></svg></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">All <span>10</span></div>
+        <div class="tab">Skills</div>
+        <div class="tab">Format</div>
+        <div class="tab">Timeline</div>
+      </div>
+      <div class="issue-list">
+        <div class="card e">
+          <div class="card-title" style="font-size:9px;">"JavaScript" spelled 3 ways</div>
+          <div class="card-desc" style="font-size:8px;">Found: "Javascript", "javascript"</div>
+          <div class="card-loc" style="font-size:7px;">Skills · Section 2</div>
+          <div class="fix-row"><button class="btn p" style="font-size:8px;">Fix</button><button class="btn s" style="font-size:8px;">Fix all</button></div>
+        </div>
+        <div class="card w">
+          <div class="card-title" style="font-size:9px;">Timeline gap: Jan – Mar 2023</div>
+          <div class="card-desc" style="font-size:8px;">3-month gap between roles</div>
+          <div class="card-loc" style="font-size:7px;">Experience · Section 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleSelect(el) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  if (window.__companion) window.__companion.select(el.dataset.choice, el.innerText.trim().slice(0,60));
+}
+</script>
+</body>
+</html>

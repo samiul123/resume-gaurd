@@ -6,6 +6,7 @@ interface DateRange {
   start: Date;
   end: Date | null; // null = Present
   rawText: string;
+  paraIndex: number;
 }
 
 const PRESENT_RE = /\b(?:present|current|now)\b/i;
@@ -22,7 +23,7 @@ function extractRanges(section: ParsedSection): DateRange[] {
     const isPresent = PRESENT_RE.test(endStr);
     const end = isPresent ? null : parseDate(endStr);
     if (isPresent || end) {
-      ranges.push({ start, end, rawText: para.text.trim() });
+      ranges.push({ start, end, rawText: para.text.trim(), paraIndex: para.index });
     }
   }
   return ranges;
@@ -50,6 +51,7 @@ export function checkTimeline(doc: ParsedDocument, ignoreRules: IgnoreRule[]): I
           title: 'Timeline not in reverse-chronological order',
           description: `"${ranges[i].rawText}" starts later than "${ranges[i - 1].rawText}" but appears after it.`,
           location: section.title,
+          paragraphIndex: ranges[i].paraIndex,
         });
       }
     }
@@ -69,6 +71,8 @@ export function checkTimeline(doc: ParsedDocument, ignoreRules: IgnoreRule[]): I
             title: 'Overlapping date ranges',
             description: `"${a.rawText}" and "${b.rawText}" overlap. Valid for contract/part-time work.`,
             location: section.title,
+            paragraphIndex: a.paraIndex,
+            paragraphIndex2: b.paraIndex,
           });
         }
       }

@@ -1,0 +1,86 @@
+<h2>Which accent color?</h2>
+<p class="subtitle">Used for active tab underline, primary "Scan now" button, fix buttons, and the "Watching" badge. Background is near-black (#18181b).</p>
+
+<div class="cards">
+
+  <!-- Option A: Electric Blue -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#18181b;padding:14px;font-family:'Inter',system-ui,sans-serif;border-radius:8px;">
+      <!-- Tab bar -->
+      <div style="display:flex;gap:0;border-bottom:1px solid #27272a;margin-bottom:10px;">
+        <div style="padding:6px 10px;font-size:9px;font-weight:700;color:#60a5fa;border-bottom:2px solid #3b82f6;margin-bottom:-1px;">All <span style="opacity:.7">10</span></div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Skills</div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Format</div>
+      </div>
+      <!-- Issue card -->
+      <div style="border-left:2px solid #f87171;padding:8px 10px;background:#27272a;border-radius:0 6px 6px 0;margin-bottom:6px;">
+        <div style="font-size:10px;font-weight:600;color:#fff;">"JavaScript" spelled 3 ways</div>
+        <div style="font-size:9px;color:#71717a;margin-top:2px;">Skills · Section 2</div>
+        <div style="display:flex;gap:4px;margin-top:6px;">
+          <button style="font-size:9px;background:#3b82f6;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix</button>
+          <button style="font-size:9px;background:#27272a;color:#a1a1aa;border:1px solid #3f3f46;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix all</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <button style="font-size:10px;background:#3b82f6;color:#fff;border:none;padding:5px 16px;border-radius:6px;font-weight:600;">Scan now</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Electric Blue</h3>
+      <p>Classic tech-tool feel. High contrast against dark. The current color, but done right.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Violet -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#18181b;padding:14px;font-family:'Inter',system-ui,sans-serif;border-radius:8px;">
+      <div style="display:flex;gap:0;border-bottom:1px solid #27272a;margin-bottom:10px;">
+        <div style="padding:6px 10px;font-size:9px;font-weight:700;color:#a78bfa;border-bottom:2px solid #7c3aed;margin-bottom:-1px;">All <span style="opacity:.7">10</span></div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Skills</div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Format</div>
+      </div>
+      <div style="border-left:2px solid #f87171;padding:8px 10px;background:#27272a;border-radius:0 6px 6px 0;margin-bottom:6px;">
+        <div style="font-size:10px;font-weight:600;color:#fff;">"JavaScript" spelled 3 ways</div>
+        <div style="font-size:9px;color:#71717a;margin-top:2px;">Skills · Section 2</div>
+        <div style="display:flex;gap:4px;margin-top:6px;">
+          <button style="font-size:9px;background:#7c3aed;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix</button>
+          <button style="font-size:9px;background:#27272a;color:#a1a1aa;border:1px solid #3f3f46;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix all</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <button style="font-size:10px;background:#7c3aed;color:#fff;border:none;padding:5px 16px;border-radius:6px;font-weight:600;">Scan now</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Violet</h3>
+      <p>Distinctive and modern. Uncommon in productivity tools — stands out without being harsh.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Emerald -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#18181b;padding:14px;font-family:'Inter',system-ui,sans-serif;border-radius:8px;">
+      <div style="display:flex;gap:0;border-bottom:1px solid #27272a;margin-bottom:10px;">
+        <div style="padding:6px 10px;font-size:9px;font-weight:700;color:#34d399;border-bottom:2px solid #059669;margin-bottom:-1px;">All <span style="opacity:.7">10</span></div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Skills</div>
+        <div style="padding:6px 10px;font-size:9px;color:#52525b;">Format</div>
+      </div>
+      <div style="border-left:2px solid #f87171;padding:8px 10px;background:#27272a;border-radius:0 6px 6px 0;margin-bottom:6px;">
+        <div style="font-size:10px;font-weight:600;color:#fff;">"JavaScript" spelled 3 ways</div>
+        <div style="font-size:9px;color:#71717a;margin-top:2px;">Skills · Section 2</div>
+        <div style="display:flex;gap:4px;margin-top:6px;">
+          <button style="font-size:9px;background:#059669;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix</button>
+          <button style="font-size:9px;background:#27272a;color:#a1a1aa;border:1px solid #3f3f46;padding:3px 8px;border-radius:4px;cursor:pointer;">Fix all</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <button style="font-size:10px;background:#059669;color:#fff;border:none;padding:5px 16px;border-radius:6px;font-weight:600;">Scan now</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Emerald</h3>
+      <p>Calm and focused. Resonates with "all clear / healthy" semantics. Pairs well with the green "Watching" indicator.</p>
+    </div>
+  </div>
+
+</div>
